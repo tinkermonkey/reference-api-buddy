@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler
 from typing import Any, Dict
 from urllib.parse import parse_qs, urlparse
 
+from reference_api_buddy import __version__
 from reference_api_buddy.database.models import CachedResponse
 from reference_api_buddy.security.manager import PROXY_KEY_HEADER
 from reference_api_buddy.utils.logger import get_logger
@@ -693,8 +694,6 @@ class RequestProcessingMixin:
     def _handle_admin_config(self):
         """Handle GET /admin/config - return sanitized configuration."""
         try:
-            from reference_api_buddy import __version__
-
             config_data = self._get_sanitized_config()
             response = {
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
