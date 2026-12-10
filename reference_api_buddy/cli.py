@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
+from reference_api_buddy import __version__
 from reference_api_buddy.core.proxy import CachingProxy
 from reference_api_buddy.utils.logger import configure_logging
 
@@ -58,7 +59,7 @@ Configuration:
   - System default: cache.default_ttl_seconds (default: 86400 = 1 day)
   - Per-domain: domain_mappings.{domain}.ttl_seconds (optional override)
 
-  See example_ttl_config.json for comprehensive TTL configuration examples.
+  Guide: https://tinkermonkey.github.io/reference-api-buddy/
         """,
     )
 
@@ -81,7 +82,7 @@ Configuration:
         help="Set logging level (default: INFO)",
     )
 
-    parser.add_argument("--version", action="version", version="%(prog)s 0.1.0")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
     args = parser.parse_args()
 

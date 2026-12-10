@@ -15,6 +15,7 @@ from http.server import BaseHTTPRequestHandler
 from typing import Any, Dict
 from urllib.parse import parse_qs, urlparse
 
+from reference_api_buddy import __version__
 from reference_api_buddy.database.models import CachedResponse
 from reference_api_buddy.security.manager import PROXY_KEY_HEADER
 from reference_api_buddy.utils.logger import get_logger
@@ -696,7 +697,7 @@ class RequestProcessingMixin:
             config_data = self._get_sanitized_config()
             response = {
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "proxy_version": "1.0.0",  # Could be dynamic from package metadata
+                "proxy_version": __version__,
                 "security_enabled": self.proxy.config.get("security", {}).get("require_secure_key", False),
                 "configuration": config_data["config"],
                 "sanitized_fields": config_data["sanitized_fields"],

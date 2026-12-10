@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `api-buddy --version` reports the package version instead of 0.1.0, and its help no longer points at a missing
+  `example_ttl_config.json`; it links the field guide instead.
+- `GET /admin/config` reports the package version as `proxy_version` instead of 1.0.0.
+
 ## [0.5.3] - 2026-11-25
 
 ### Fixed
