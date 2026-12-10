@@ -693,10 +693,12 @@ class RequestProcessingMixin:
     def _handle_admin_config(self):
         """Handle GET /admin/config - return sanitized configuration."""
         try:
+            from reference_api_buddy import __version__
+
             config_data = self._get_sanitized_config()
             response = {
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat() + "Z",
-                "proxy_version": "1.0.0",  # Could be dynamic from package metadata
+                "proxy_version": __version__,
                 "security_enabled": self.proxy.config.get("security", {}).get("require_secure_key", False),
                 "configuration": config_data["config"],
                 "sanitized_fields": config_data["sanitized_fields"],

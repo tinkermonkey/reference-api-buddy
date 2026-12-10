@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Reference API Buddy field guide: an embeddable caching proxy for reference APIs such as ConceptNet, DBpedia and Wikidata. The idea, a worked example, how to start, and where it stands.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reference API Buddy Field Guide">
+<meta property="og:description" content="An embeddable caching proxy for reference APIs: cache repeat calls, coalesce bursts and stay within rate limits while you build NLP and LLM pipelines.">
+<meta property="og:url" content="https://tinkermonkey.github.io/reference-api-buddy/">
+<meta property="og:image" content="https://tinkermonkey.github.io/reference-api-buddy/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Reference API Buddy: ask the reference API once, read the answer from disk after that">
+<meta name="twitter:card" content="summary_large_image">
+<title>Reference API Buddy Field Guide</title>
+<!-- Heimdall (@tinkermonkey/heimdall-ui): fonts and design tokens. The Pages workflow copies
+     them from the package into heimdall/; see .github/workflows/field-guide-pages.yml. -->
+<link rel="stylesheet" href="heimdall/fonts/fonts.css">
+<link rel="stylesheet" href="heimdall/base.css">
+<style>
+/* Layout: Heimdall two-surface shell. Dark slate shell (sidebar, topbar, statusbar) in every theme;
+   the canvas is light by default and dark navy in dark mode, notched 8px into the shell at top-left. */
+/* Colors come from Heimdall's tokens (heimdall/base.css): bare RGB triplets, read as rgb(var(--x)).
+   Heimdall switches the canvas to dark under body.dark-canvas, which the script at the top of the body
+   sets from prefers-color-scheme (or the host's data-theme). The aliases below are declared on body so
+   they follow that class. */
+body {
+  --amber: rgb(var(--accent-primary));
+  --amber-deep: rgb(var(--accent-primary-deep));
+  --accent-ink: rgb(var(--accent-primary-deep));
+  --accent-tint: rgb(var(--accent-primary) / 0.10);
+  --accent-line: rgb(var(--accent-primary-deep) / 0.35);
+  --ok: rgb(var(--status-ok-fg));
+  --ok-tint: rgb(var(--status-emerald) / 0.10);
+  --warn: rgb(var(--semantic-amber-fg));
+  --warn-tint: rgb(var(--status-amber) / 0.08);
+  --warn-line: rgb(var(--status-amber) / 0.35);
+  --err: rgb(var(--semantic-rose-fg));
+  --d-indigo: rgb(var(--graph-layer-2));
+  --d-emerald: rgb(var(--graph-layer-1));
+  --d-cyan: rgb(var(--graph-layer-3));
+  --d-violet: rgb(var(--graph-layer-5));
+  --d-amber: rgb(var(--accent-primary-deep));
+  --d-rose: rgb(var(--graph-layer-4));
+  --d-slate: rgb(var(--graph-layer-12));
+  --graph-edge: rgb(var(--graph-edge-marker));
+}
+body.dark-canvas {
+  --accent-ink: rgb(var(--accent-primary));
+  --accent-line: rgb(var(--accent-primary) / 0.35);
+  --d-amber: rgb(var(--accent-primary));
+  --graph-edge: rgb(var(--canvas-fg-4));
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: rgb(var(--shell-bg)); }
+body { margin: 0; }
+body {
+  background: rgb(var(--shell-bg));
+  color: rgb(var(--canvas-fg-1));
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgb(var(--accent-primary) / 0.25); }
+a { color: inherit; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(var(--accent-primary) / 0.35); border-radius: 4px; }
+code, .mono { font-family: var(--font-mono); }
+
+/* ---------- shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: rgb(var(--shell-bg-2));
+  border-right: 1px solid rgb(var(--shell-border));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 12px 16px max(12px, env(safe-area-inset-left, 0px));
+  color: rgb(var(--shell-fg-2));
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 0; text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; flex: none; display: block; }
+.brand-name { color: rgb(var(--shell-fg-1)); font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+.brand-sub { font: 500 10px/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--shell-fg-3)); }
+.nav { display: flex; flex-direction: column; gap: 16px; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; }
+.nav-label {
+  font: 500 10px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: rgb(var(--shell-fg-3)); padding: 0 10px 6px;
+}
+.nav a {
+  position: relative;
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 6px;
+  color: rgb(var(--shell-fg-2)); text-decoration: none; font-weight: 500; font-size: 13.5px;
+  transition: background 120ms ease, color 120ms ease;
+  white-space: nowrap;
+}
+.nav a:hover { background: rgb(var(--shell-surface)); color: rgb(var(--shell-fg-1)); }
+.nav a[aria-current="page"] { background: rgb(var(--shell-surface)); color: rgb(var(--shell-fg-1)); }
+.nav a[aria-current="page"]::before {
+  content: ""; position: absolute; left: -12px; top: 6px; bottom: 6px; width: 2px; background: var(--amber); border-radius: 0 2px 2px 0;
+}
+.nav a svg { flex: none; color: rgb(var(--shell-fg-3)); }
+.nav a[aria-current="page"] svg { color: var(--amber); }
+.nav .count { margin-left: auto; font: 500 10.5px/1 var(--font-mono); color: rgb(var(--shell-fg-3)); }
+.sidebar-foot {
+  margin-top: auto; padding: 10px; border: 1px solid rgb(var(--shell-border)); border-radius: 8px;
+  font-size: 12px; color: rgb(var(--shell-fg-3)); line-height: 1.5;
+}
+.sidebar-foot strong { color: rgb(var(--shell-fg-2)); font-weight: 500; }
+.sidebar-foot a { color: rgb(var(--shell-fg-2)); text-decoration: underline; text-underline-offset: 2px; }
+
+.main { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  min-height: 48px;
+  padding: 8px max(20px, env(safe-area-inset-right, 0px)) 8px 20px;
+  background: rgb(var(--shell-bg-2));
+  border-bottom: 1px solid rgb(var(--shell-border));
+  color: rgb(var(--shell-fg-2));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgb(var(--shell-bg-2)); }
+.crumbs { font: 500 12px/1 var(--font-mono); color: rgb(var(--shell-fg-3)); display: flex; gap: 8px; align-items: center; min-width: 0; }
+.crumbs b { color: rgb(var(--shell-fg-1)); font-weight: 500; }
+.topbar-chips { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.env-pill {
+  font: 500 11px/1 var(--font-mono); padding: 5px 9px; border-radius: 999px;
+  border: 1px solid rgb(var(--accent-primary) / 0.28); background: rgb(var(--accent-primary) / 0.10); color: var(--amber);
+}
+.shell-chip {
+  font: 500 11px/1 var(--font-mono); padding: 5px 8px; border-radius: 4px;
+  border: 1px solid rgb(var(--shell-border-2)); color: rgb(var(--shell-fg-2));
+}
+.canvas {
+  flex: 1;
+  background: rgb(var(--canvas-bg));
+  border-top-left-radius: 8px;
+  margin-top: 6px;
+  min-width: 0;
+}
+.canvas-inner {
+  max-width: 1120px;
+  padding-block: 26px 40px;
+  padding-left: 28px;
+  padding-right: max(28px, env(safe-area-inset-right, 0px));
+}
+.statusbar {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center;
+  padding: 7px max(20px, env(safe-area-inset-right, 0px)) 7px 20px;
+  background: rgb(var(--shell-bg-2)); border-top: 1px solid rgb(var(--shell-border));
+  font: 500 11px/1.3 var(--font-mono); color: rgb(var(--shell-fg-3));
+}
+.statusbar .live { display: inline-flex; align-items: center; gap: 7px; color: rgb(var(--shell-fg-2)); }
+.dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--status-emerald)); display: inline-block; }
+.dot::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgb(var(--status-emerald));
+  animation: pulse 1.6s ease-out infinite;
+}
+@keyframes pulse { from { transform: scale(0.6); opacity: 0.5; } to { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dot::after { animation: none; } * { transition: none !important; } }
+
+/* ---------- page typography ---------- */
+.page { display: flex; flex-direction: column; gap: 28px; }
+.page-head { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.eyebrow {
+  font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: rgb(var(--canvas-fg-3));
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+.eyebrow .tag { color: var(--accent-ink); }
+h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.022em; text-wrap: balance; }
+.hero h1 { font-size: 34px; letter-spacing: -0.028em; }
+.lede { margin: 0; color: rgb(var(--canvas-fg-2)); font-size: 15.5px; line-height: 1.6; max-width: 68ch; }
+h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+h3 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; }
+.muted { color: rgb(var(--canvas-fg-2)); }
+.small { font-size: 12.5px; }
+.section { display: flex; flex-direction: column; gap: 12px; }
+.section-head { display: flex; flex-direction: column; gap: 4px; }
+.section-head p { color: rgb(var(--canvas-fg-2)); max-width: 72ch; }
+
+/* ---------- primitives ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 500 11.5px/1 var(--font-mono); padding: 4px 7px; border-radius: 4px;
+  border: 1px solid rgb(var(--canvas-border-strong)); background: rgb(var(--canvas-bg-2)); color: rgb(var(--canvas-fg-2));
+  white-space: nowrap;
+}
+.chip.accent { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent-ink); }
+.chip.ok { border-color: rgb(var(--status-emerald) / 0.3); background: var(--ok-tint); color: var(--ok); }
+.chip.warn { border-color: var(--warn-line); background: var(--warn-tint); color: var(--warn); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+code.inline {
+  font-size: 12.5px; padding: 1px 5px; border-radius: 4px;
+  background: rgb(var(--canvas-bg-2)); border: 1px solid rgb(var(--canvas-border)); color: rgb(var(--canvas-fg-1));
+  overflow-wrap: anywhere;
+}
+.panel {
+  border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-card));
+  min-width: 0;
+}
+.panel-head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 11px 16px; border-bottom: 1px solid rgb(var(--canvas-border));
+  background: rgb(var(--canvas-bg-2)); border-radius: 8px 8px 0 0;
+}
+.panel-head .eyebrow { color: rgb(var(--canvas-fg-2)); }
+.panel-head .right { margin-left: auto; }
+.panel-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+/* stat tiles: 2px colored left bar keyed to the metric */
+.stat {
+  position: relative; padding: 14px 16px 14px 18px; border: 1px solid rgb(var(--canvas-border)); border-radius: 8px;
+  background: rgb(var(--canvas-card)); display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+}
+.stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--bar, var(--amber)); }
+.stat .num { font: 700 28px/1 var(--font-mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat .label { font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--canvas-fg-3)); }
+.stat .note { font-size: 12.5px; color: rgb(var(--canvas-fg-2)); }
+
+/* the one-door diagram */
+.door {
+  display: grid; grid-template-columns: 1.1fr 0.9fr 1fr 1.1fr; gap: 0; align-items: stretch;
+  border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-bg-2)); overflow: hidden;
+}
+.door-col { padding: 14px; display: flex; flex-direction: column; gap: 8px; position: relative; min-width: 0; }
+.door-col + .door-col { border-left: 1px dashed rgb(var(--canvas-border-strong)); }
+.door-col + .door-col::before {
+  content: ""; position: absolute; left: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+  border-top: 1px solid rgb(var(--canvas-fg-3)); border-right: 1px solid rgb(var(--canvas-fg-3));
+  transform: rotate(45deg); background: rgb(var(--canvas-bg-2));
+}
+.door-col .eyebrow { margin-bottom: 2px; }
+.door-col .eyebrow b { color: rgb(var(--canvas-fg-1)); font-weight: 600; }
+.node {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px; border-radius: 6px; border: 1px solid rgb(var(--canvas-border-strong));
+  background: rgb(var(--canvas-card)); text-decoration: none; font-size: 13px; font-weight: 500;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.node:hover { border-color: var(--accent-line); }
+.node .sw { width: 3px; align-self: stretch; border-radius: 2px; background: var(--c, var(--d-slate)); flex: none; }
+.node small { display: block; font-weight: 400; color: rgb(var(--canvas-fg-3)); font-size: 11.5px; }
+.node.focus { border-color: var(--accent-line); background: var(--accent-tint); }
+
+/* stage ladder */
+.ladder { display: flex; flex-direction: column; border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; overflow: hidden; background: rgb(var(--canvas-card)); }
+.rung {
+  display: grid; grid-template-columns: 56px minmax(0, 1.25fr) minmax(0, 1fr); gap: 0;
+  border-top: 1px solid rgb(var(--canvas-border));
+}
+.rung:first-child { border-top: 0; }
+.rung > div { padding: 14px 16px; min-width: 0; }
+.rung .n {
+  font: 600 13px/1 var(--font-mono); color: rgb(var(--canvas-fg-3)); background: rgb(var(--canvas-bg-2));
+  border-right: 1px solid rgb(var(--canvas-border)); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 16px;
+}
+.rung .n span { font-size: 9.5px; letter-spacing: 0.1em; }
+.rung .do { display: flex; flex-direction: column; gap: 6px; }
+.rung .get { border-left: 1px dashed rgb(var(--canvas-border)); display: flex; flex-direction: column; gap: 6px; }
+.rung .get .eyebrow { color: var(--ok); }
+.rung .do .eyebrow { color: rgb(var(--canvas-fg-3)); }
+.rung.value .n { color: var(--accent-ink); }
+
+/* flow strip (pipeline card) */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0; row-gap: 10px; }
+.flow .step {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 8px 11px; border: 1px solid rgb(var(--canvas-border-strong)); border-radius: 6px; background: rgb(var(--canvas-card));
+  font-size: 12.5px; font-weight: 500; max-width: 200px;
+}
+.flow .step small { font: 400 11px/1.35 var(--font-mono); color: rgb(var(--canvas-fg-3)); }
+.flow .step.hl { border-color: var(--accent-line); background: var(--accent-tint); }
+.flow .link { width: 26px; height: 1px; background: rgb(var(--canvas-fg-3)); position: relative; flex: none; }
+.flow .link::after {
+  content: ""; position: absolute; right: 0; top: -3px; width: 6px; height: 6px;
+  border-top: 1px solid rgb(var(--canvas-fg-3)); border-right: 1px solid rgb(var(--canvas-fg-3)); transform: rotate(45deg);
+}
+
+/* workflows: UX steps vs agent tool calls */
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-top: 1px dashed rgb(var(--canvas-border)); }
+.steps li:first-child { border-top: 0; padding-top: 0; }
+.steps .k {
+  width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgb(var(--canvas-border-strong)); background: rgb(var(--canvas-bg-2));
+  font: 600 11px/20px var(--font-mono); text-align: center; color: rgb(var(--canvas-fg-2));
+}
+.steps .where { display: block; font: 500 11.5px/1.4 var(--font-mono); color: var(--accent-ink); margin-bottom: 2px; overflow-wrap: anywhere; }
+.term {
+  background: rgb(var(--shell-bg)); color: rgb(var(--shell-fg-2)); border: 1px solid rgb(var(--shell-border-2)); border-radius: 8px;
+  font: 400 12.5px/1.65 var(--font-mono); overflow-x: auto; min-width: 0;
+}
+.term-head {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgb(var(--shell-border));
+  font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--shell-fg-3));
+}
+.term-head .right { margin-left: auto; letter-spacing: 0; text-transform: none; }
+.term pre { margin: 0; padding: 12px 14px; white-space: pre; }
+.term .t { color: rgb(var(--accent-primary)); }
+.term .c { color: rgb(var(--shell-fg-3)); }
+.term .a { color: rgb(var(--shell-fg-1)); }
+.term .s { color: rgb(var(--status-emerald)); }
+.copy {
+  font: 500 11px/1 var(--font-mono); color: rgb(var(--shell-fg-2)); background: transparent; border: 1px solid rgb(var(--shell-border-2));
+  border-radius: 4px; padding: 5px 8px; cursor: pointer;
+}
+.copy:hover { color: rgb(var(--shell-fg-1)); border-color: rgb(var(--shell-fg-3)); }
+
+/* use cases */
+.case { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-card)); }
+.case .who { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--canvas-fg-3)); }
+.case p { color: rgb(var(--canvas-fg-2)); font-size: 13.5px; }
+
+/* area cards on vision */
+.area {
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; text-decoration: none;
+  border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-card));
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.area:hover { border-color: var(--accent-line); background: rgb(var(--canvas-bg-2)); }
+.area-top { display: flex; align-items: center; gap: 9px; }
+.area-ic { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; border: 1px solid rgb(var(--canvas-border-strong)); color: var(--c); flex: none; }
+.area h3 { font-size: 14px; }
+.area p { color: rgb(var(--canvas-fg-2)); font-size: 13px; }
+.area .route { margin-top: auto; font: 500 11.5px/1 var(--font-mono); color: rgb(var(--canvas-fg-3)); }
+
+/* values */
+.value { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-top: 1px solid rgb(var(--canvas-border)); }
+.values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
+.value h3 { display: flex; gap: 8px; align-items: center; }
+.value h3 svg { color: var(--ok); flex: none; }
+.value p { color: rgb(var(--canvas-fg-2)); font-size: 13.5px; }
+.callout {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center;
+  padding: 16px 18px; border: 1px solid var(--accent-line); background: var(--accent-tint); border-radius: 8px;
+}
+.callout .big { font: 700 30px/1 var(--font-mono); color: var(--accent-ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.callout p { color: rgb(var(--canvas-fg-2)); }
+.callout b { color: rgb(var(--canvas-fg-1)); font-weight: 600; }
+
+/* limits (AlertStrip-style) */
+.limits { border: 1px solid var(--warn-line); background: var(--warn-tint); border-radius: 8px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.limits .eyebrow { color: var(--warn); }
+.limits ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: rgb(var(--canvas-fg-2)); font-size: 13px; }
+
+/* connects-to */
+.links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.xlink {
+  display: flex; flex-direction: column; gap: 4px; padding: 11px 14px; border: 1px solid rgb(var(--canvas-border)); border-radius: 8px;
+  text-decoration: none; background: rgb(var(--canvas-card)); transition: border-color 120ms ease;
+}
+.xlink:hover { border-color: var(--accent-line); }
+.xlink .to { font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); }
+.xlink b { font-weight: 600; font-size: 13.5px; }
+.xlink span { color: rgb(var(--canvas-fg-2)); font-size: 12.5px; }
+
+/* tables */
+.table-wrap { overflow-x: auto; border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-card)); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th {
+  text-align: left; font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgb(var(--canvas-fg-3)); background: rgb(var(--canvas-bg-2)); padding: 9px 14px; border-bottom: 1px solid rgb(var(--canvas-border));
+}
+td { padding: 9px 14px; border-top: 1px solid rgb(var(--canvas-border)); vertical-align: top; color: rgb(var(--canvas-fg-2)); }
+tr:first-child td { border-top: 0; }
+td:first-child { color: rgb(var(--canvas-fg-1)); white-space: nowrap; }
+td code { font-size: 12px; color: rgb(var(--canvas-fg-1)); }
+
+/* hierarchy tree */
+.tree { list-style: none; margin: 0; padding: 0; font: 500 12.5px/1 var(--font-mono); }
+.tree li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed rgb(var(--canvas-border)); }
+.tree li:first-child { border-top: 0; }
+.tree .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 0; border: 1px solid rgb(var(--canvas-border-strong)); border-radius: 4px; background: rgb(var(--canvas-card)); overflow: hidden; }
+.tree .pill::before { content: ""; width: 3px; align-self: stretch; margin: -4px 4px -4px 0; background: var(--c, var(--d-slate)); }
+.tree .kind { color: rgb(var(--canvas-fg-3)); font-size: 11px; }
+.tree .l1 { padding-left: 18px; } .tree .l2 { padding-left: 36px; } .tree .l3 { padding-left: 54px; }
+
+.divider { height: 1px; background: rgb(var(--canvas-border)); }
+.next { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.next a { font: 500 12.5px/1 var(--font-mono); color: rgb(var(--canvas-fg-2)); text-decoration: none; padding: 8px 10px; border: 1px solid rgb(var(--canvas-border)); border-radius: 6px; }
+.next a:hover { color: var(--accent-ink); border-color: var(--accent-line); }
+
+
+/* in the box */
+.box { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-card)); }
+.box-item { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.box-item + .box-item { border-left: 1px dashed rgb(var(--canvas-border)); }
+.box-item p { font-size: 13px; color: rgb(var(--canvas-fg-2)); }
+.canvas a:not(.node):not(.area):not(.xlink):not(.tarea):not(.kg-link) { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 2px; }
+.canvas a:not(.node):not(.area):not(.xlink):not(.tarea):not(.kg-link):hover { text-decoration-color: currentColor; }
+/* the idea table */
+table.idea td:first-child { font: 500 11.5px/1.4 var(--font-mono); color: rgb(var(--canvas-fg-3)); text-transform: uppercase; letter-spacing: 0.06em; }
+table.idea td:nth-child(3) { color: rgb(var(--canvas-fg-1)); }
+table.idea th:nth-child(3) { color: var(--accent-ink); }
+/* thread */
+.thread { display: flex; flex-direction: column; }
+.trow { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 10px 16px; border-top: 1px dashed rgb(var(--canvas-border)); }
+.trow:first-child { border-top: 0; }
+.trow.hl { background: var(--accent-tint); }
+.tkind { font: 500 10.5px/1.6 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(var(--canvas-fg-3)); }
+.tbody { display: block; min-width: 0; font-size: 13.5px; font-weight: 500; line-height: 1.5; }
+.tbody > code { font-size: 12.5px; overflow-wrap: anywhere; }
+.tbody > span:not(.chip) { display: block; margin-top: 3px; font-weight: 400; color: rgb(var(--canvas-fg-2)); font-size: 13px; }
+.tbody > .chip { margin-left: 4px; vertical-align: 1px; }
+.tarea { font: 500 11px/1.6 var(--font-mono); color: rgb(var(--canvas-fg-3)); text-decoration: none; white-space: nowrap; }
+.tarea:hover { color: var(--accent-ink); }
+.ask { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-bg-2)); }
+.ask p { color: rgb(var(--canvas-fg-2)); font-size: 13px; }
+.ask .via { margin-top: auto; font: 500 11px/1.4 var(--font-mono); color: var(--accent-ink); }
+/* checks and status lists */
+.checks, .slist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: rgb(var(--canvas-fg-2)); }
+.checks li, .slist li { position: relative; padding-left: 16px; }
+.checks li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 7px; height: 4px; border-left: 1.5px solid var(--ok); border-bottom: 1.5px solid var(--ok); transform: rotate(-45deg); }
+.slist li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--canvas-fg-3)); }
+.rung h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rung .do .term { margin-top: 4px; }
+.rung .do .term pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 1000px) { .box { grid-template-columns: repeat(2, minmax(0, 1fr)); } .box-item:nth-child(3) { border-left: 0; } .box-item:nth-child(n+3) { border-top: 1px dashed rgb(var(--canvas-border)); } }
+@media (max-width: 820px) { .trow { grid-template-columns: minmax(0, 1fr) auto; } .tkind { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .box { grid-template-columns: minmax(0, 1fr); } .box-item + .box-item { border-left: 0; border-top: 1px dashed rgb(var(--canvas-border)); } }
+
+
+/* hero concept graph (Heimdall GraphCanvas look: card nodes, swatch, kind chip, label pills, dot grid) */
+.kg { border: 1px solid rgb(var(--canvas-border)); border-radius: 8px; background: rgb(var(--canvas-bg)); overflow: hidden; }
+.kg-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid rgb(var(--canvas-border)); background: rgb(var(--canvas-bg-2)); }
+.kg-head .right { margin-left: auto; }
+.kg-svg { display: block; width: 100%; }
+.kg-dot { fill: rgb(var(--canvas-fg-3)); opacity: 0.3; }
+.kg-node .box { fill: rgb(var(--canvas-card)); stroke: rgb(var(--canvas-border-strong)); stroke-width: 1; transition: stroke 100ms ease; }
+.kg-node a:hover .box, .kg-node a:focus-visible .box { stroke: var(--amber-deep); }
+.kg-node a { cursor: pointer; outline: none; }
+.kg-node .ring { fill: none; stroke: var(--amber); stroke-width: 2; }
+.kg-node.sel .box { stroke: var(--amber-deep); }
+.kg-node .lbl { font: 500 13px var(--font-sans); fill: rgb(var(--canvas-fg-1)); dominant-baseline: central; }
+.kg-node.sel .lbl { font-weight: 600; }
+.kg-node .kind-bg { fill: rgb(var(--canvas-bg-2)); stroke: rgb(var(--canvas-border)); }
+.kg-node .kind { font: 600 9.5px var(--font-mono); letter-spacing: 0.05em; fill: rgb(var(--canvas-fg-3)); dominant-baseline: central; text-transform: uppercase; }
+.kg-edge .line { fill: none; stroke: var(--graph-edge); stroke-width: 1.25; }
+.kg-edge.hot .line { stroke: var(--amber); stroke-width: 1.75; }
+.kg-arrow { fill: var(--graph-edge); }
+.kg-arrow.hot { fill: var(--amber); }
+.kg-edge .lbg { fill: rgb(var(--canvas-bg)); stroke: rgb(var(--canvas-border)); }
+.kg-edge.hot .lbg { fill: var(--amber-deep); stroke: var(--amber-deep); }
+.kg-edge .ltx { font: 500 10.5px var(--font-mono); fill: rgb(var(--canvas-fg-2)); text-anchor: middle; dominant-baseline: central; }
+.kg-edge.hot .ltx { fill: rgb(var(--shell-fg-1)); font-weight: 600; }
+.kg-foot { padding: 8px 14px; border-top: 1px dashed rgb(var(--canvas-border)); font-size: 12.5px; color: rgb(var(--canvas-fg-2)); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .door { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .door-col:nth-child(3) { border-left: 0; border-top: 1px dashed rgb(var(--canvas-border-strong)); }
+  .door-col:nth-child(3)::before { display: none; }
+  .door-col:nth-child(4) { border-top: 1px dashed rgb(var(--canvas-border-strong)); }
+  .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: static; height: auto; flex-direction: row; align-items: center; gap: 12px;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    border-right: 0; border-bottom: 1px solid rgb(var(--shell-border)); overflow-x: auto;
+  }
+  .brand-sub, .sidebar-foot, .nav-label, .nav .count { display: none; }
+  .brand-name { display: none; }
+  .nav { flex-direction: row; gap: 2px; }
+  .nav-group { flex-direction: row; gap: 2px; }
+  .nav a[aria-current="page"]::before { left: 8px; right: 8px; top: auto; bottom: -1px; width: auto; height: 2px; }
+  .topbar { position: static; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .canvas { margin-top: 0; }
+  .canvas-inner { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+  .statusbar { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .grid-2, .grid-3, .links { grid-template-columns: minmax(0, 1fr); }
+  .hero h1 { font-size: 28px; }
+}
+@media (max-width: 560px) {
+  .grid-4, .door, .values { grid-template-columns: minmax(0, 1fr); }
+  .door-col + .door-col { border-left: 0; border-top: 1px dashed rgb(var(--canvas-border-strong)); }
+  .door-col + .door-col::before { left: 50%; top: -6px; margin: 0 0 0 -5px; transform: rotate(135deg); display: block; }
+  .rung { grid-template-columns: 44px minmax(0, 1fr); }
+  .rung .get { grid-column: 2; border-left: 0; border-top: 1px dashed rgb(var(--canvas-border)); }
+  .rung .n { grid-row: span 2; }
+  .callout { grid-template-columns: minmax(0, 1fr); }
+  .flow .link { width: 16px; }
+  .topbar-chips .shell-chip { display: none; }
+}
+
+/* one-pager additions */
+.section { scroll-margin-top: 16px; }
+.term { position: relative; }
+.term .copy { position: absolute; top: 8px; right: 8px; }
+.term pre { white-space: pre-wrap; word-break: break-word; }
+.flow { min-width: max-content; }
+.flow .step { flex: 0 0 auto; }
+.chip.info { border-color: rgb(var(--status-cyan) / 0.35); background: rgb(var(--status-cyan) / 0.08); color: rgb(var(--semantic-cyan-fg)); }
+</style>
+</head>
+<body>
+<script>
+/* Heimdall's dark canvas is body.dark-canvas. Follow the host's data-theme when it sets one,
+   otherwise the reader's color scheme. */
+(function () {
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    var t = document.documentElement.getAttribute('data-theme');
+    document.body.classList.toggle('dark-canvas', t ? t === 'dark' : mq.matches);
+  }
+  apply();
+  mq.addEventListener('change', apply);
+  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+<div class="app">
+  <aside class="sidebar" aria-label="Guide navigation">
+    <a class="brand" href="#top">
+      <img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">
+      <span><span class="brand-name">Reference API Buddy</span><br><span class="brand-sub">Field guide</span></span>
+    </a>
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-label">Overview</div>
+        <a href="#top" data-nav="top"><i data-icon="compass"></i>What it is</a>
+        <a href="#idea" data-nav="idea"><i data-icon="layers"></i>The idea</a>
+        <a href="#example" data-nav="example"><i data-icon="workflow"></i>Worked example</a>
+        <a href="#security" data-nav="security"><i data-icon="lock"></i>Security trade-off</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Use it</div>
+        <a href="#start" data-nav="start"><i data-icon="play"></i>Get started</a>
+        <a href="#flow" data-nav="flow"><i data-icon="shield"></i>Cache-first throttling</a>
+        <a href="#ships" data-nav="ships"><i data-icon="box"></i>What ships</a>
+        <a href="#value" data-nav="value"><i data-icon="target"></i>Value</a>
+        <a href="#status" data-nav="status"><i data-icon="history"></i>Where it stands</a>
+      </div>
+    </nav>
+    <div class="sidebar-foot">
+      <strong>Written against main</strong> on 2026-12-10, release 0.5.3.<br><a href="https://github.com/tinkermonkey/reference-api-buddy" target="_blank" rel="noopener">tinkermonkey/reference-api-buddy</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs"><span>guide</span><span>/</span><b id="crumb">overview</b></div>
+      <div class="topbar-chips">
+        <span class="shell-chip">pip install reference-api-buddy</span>
+        <span class="env-pill">v0.5.3</span>
+      </div>
+    </header>
+
+    <main class="canvas">
+      <div class="canvas-inner">
+
+<section class="page" id="top">
+  <div class="page-head hero">
+    <div class="eyebrow"><span class="tag">Overview · December 2026</span><span>Field guide</span></div>
+    <h1>Ask the reference API once. Read the answer from disk after that.</h1>
+    <p class="lede">Reference API Buddy is a small caching proxy that runs inside a Python process, or beside it from the command line. It is for people building NLP and LLM pipelines that call public reference APIs such as <a href="https://conceptnet.io/" target="_blank" rel="noopener">ConceptNet</a>, <a href="https://www.dbpedia.org/" target="_blank" rel="noopener">DBpedia</a> and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> over and over while they test. You point an API client's base URL at <code class="inline">http://127.0.0.1:&lt;port&gt;/&lt;name&gt;/</code>; the proxy forwards the first request over HTTPS, keeps the response in SQLite, and answers repeats from the cache, within rate limits you set per API.</p>
+  </div>
+
+  <div class="box">
+    <div class="box-item"><span class="eyebrow">The module</span><p><code class="inline">CachingProxy(config)</code>, with <code class="inline">start()</code>, <code class="inline">stop()</code> and a <a href="#ships">monitoring manager</a>. Standard library only.</p></div>
+    <div class="box-item"><span class="eyebrow">The CLI</span><p><code class="inline">api-buddy</code>: run it standalone from a JSON config, or generate one.</p></div>
+    <div class="box-item"><span class="eyebrow">Admin endpoints</span><p>JSON under <a href="#ships"><code class="inline">/admin/</code></a>: health, status, config, domains, cache.</p></div>
+    <div class="box-item"><span class="eyebrow">The package</span><p><a href="https://pypi.org/project/reference-api-buddy/" target="_blank" rel="noopener">reference-api-buddy on PyPI</a>, MIT licensed, source on <a href="https://github.com/tinkermonkey/reference-api-buddy" target="_blank" rel="noopener">GitHub</a>.</p></div>
+  </div>
+
+  <div class="grid-4">
+    <div class="stat" style="--bar: var(--d-amber)"><span class="label">Runtime dependencies</span><span class="num">0</span><span class="note">Python standard library only</span></div>
+    <div class="stat" style="--bar: var(--d-cyan)"><span class="label">Rate-limit windows</span><span class="num">3</span><span class="note">Per second, per minute, per hour</span></div>
+    <div class="stat" style="--bar: var(--d-indigo)"><span class="label">Admin endpoints</span><span class="num">7</span><span class="note">Six GET, one POST</span></div>
+    <div class="stat" style="--bar: var(--d-emerald)"><span class="label">Python versions in CI</span><span class="num">6</span><span class="note">3.10 through 3.15</span></div>
+  </div>
+
+  <section class="section" id="idea">
+    <div class="section-head">
+      <div class="eyebrow">The idea</div>
+      <h2>A caching reverse proxy, small enough to embed</h2>
+      <p>Reference data such as a ConceptNet edge or a Wikidata entity changes slowly, yet a pipeline under test asks for the same records on every run. Caching the answers is an old idea: it is what <a href="https://www.squid-cache.org/" target="_blank" rel="noopener">Squid</a>, <a href="https://varnish-cache.org/" target="_blank" rel="noopener">Varnish</a> and nginx's <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_cache" target="_blank" rel="noopener">proxy_cache</a> do in front of web servers. Reference API Buddy is a faithful, much smaller interpretation of that idea, sized to live in one Python process on the machine that makes the calls.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="idea">
+        <thead><tr><th></th><th>Calling the API directly</th><th>Through Reference API Buddy</th></tr></thead>
+        <tbody>
+          <tr><td>A repeated request</td><td>Goes to the API every time</td><td>Answered from SQLite until its TTL runs out</td></tr>
+          <tr><td>A burst of identical requests</td><td>Each one reaches the API</td><td>One reaches the API; the rest wait for its answer</td></tr>
+          <tr><td>Rate limits</td><td>Handled in your client, or met as errors</td><td>Per-API limits per second, minute and hour, applied only to cache misses</td></tr>
+          <tr><td>Client code</td><td>Unchanged</td><td>Unchanged, except the base URL</td></tr>
+          <tr><td>TLS to the API</td><td>Verified by your client</td><td>Verified by the proxy, with the platform's certificate store</td></tr>
+          <tr><td>Where answers live</td><td>Nowhere</td><td>An SQLite file you choose, or memory</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">Related tools take other routes to the same goal. <a href="https://requests-cache.readthedocs.io/" target="_blank" rel="noopener">requests-cache</a> caches inside the <code class="inline">requests</code> library, and <a href="https://github.com/kevin1024/vcrpy" target="_blank" rel="noopener">VCR.py</a> records and replays HTTP for tests. Reference API Buddy works at the URL instead, so any client that lets you set its base URL can use it, in any library. Collapsing identical in-flight requests is what caching proxies call request coalescing. It is not a general-purpose forward proxy or a man-in-the-middle proxy such as <a href="https://mitmproxy.org/" target="_blank" rel="noopener">mitmproxy</a>.</p>
+  </section>
+
+  <section class="section" id="example">
+    <div class="section-head">
+      <div class="eyebrow">A worked example</div>
+      <h2>One ConceptNet lookup, asked twice</h2>
+      <p>The same request, sent twice through a proxy with a <code class="inline">conceptnet</code> mapping. The numbers below are what the 0.5.3 code returns for this sequence; they were taken by running it against a local stand-in for the upstream, since they don't depend on what ConceptNet sends back.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="eyebrow">conceptnet · GET /c/en/example?limit=1</span><span class="right chip accent">example</span></div>
+      <div class="thread">
+        <div class="trow"><span class="tkind">config</span><div class="tbody"><code>"conceptnet": {"upstream": "https://api.conceptnet.io", "ttl_seconds": 7200}</code><span>One entry under <code class="inline">domain_mappings</code>. The key is the first path segment; the TTL overrides <code class="inline">cache.default_ttl_seconds</code> (one day) for this API.</span></div><span></span></div>
+        <div class="trow"><span class="tkind">request</span><div class="tbody"><code>GET http://127.0.0.1:8080/conceptnet/c/en/example?limit=1</code><span>The client's base URL is the proxy plus the mapping key. Nothing else in the client changes.</span></div><span></span></div>
+        <div class="trow"><span class="tkind">cache key</span><div class="tbody"><code>sha256("GET:/conceptnet/c/en/example?limit=1")</code><span>Method and URL, with query parameters sorted and trailing slashes dropped. A POST adds its body, with JSON keys sorted. Headers are not part of the key.</span></div><span></span></div>
+        <div class="trow"><span class="tkind">1st · miss</span><div class="tbody">Not in the cache, not in flight<span>The proxy checks the conceptnet limits, records the request, and rewrites the URL.</span></div><span class="chip warn">miss</span></div>
+        <div class="trow"><span class="tkind">upstream</span><div class="tbody"><code>GET https://api.conceptnet.io/c/en/example?limit=1</code><span>Forwarded over HTTPS with certificate checks. The client's own headers go along, except <code class="inline">Host</code>, framing headers and the proxy's key.</span></div><span></span></div>
+        <div class="trow"><span class="tkind">stored</span><div class="tbody">200 response, kept for 7200 s<span>Only 2xx responses are cached, so an error or a 429 from upstream never sticks. Bodies over 1 KB are compressed with zlib.</span></div><span></span></div>
+        <div class="trow hl"><span class="tkind">2nd · hit</span><div class="tbody">Same URL, answered from SQLite<span>No rate-limit check, no upstream call. In the test run the first call took about 11 ms against a local upstream and the second about 1 ms.</span></div><span class="chip ok">hit</span></div>
+        <div class="trow"><span class="tkind">metrics</span><div class="tbody"><code>get_cache_stats()</code> · <code>get_upstream_stats()</code><span><code class="inline">total_entries 1</code>, <code class="inline">hit_count 1</code>, <code class="inline">miss_count 1</code>, <code class="inline">hit_rate 0.5</code>; upstream <code class="inline">total_requests_last_24h 1</code>, <code class="inline">cache_hits_last_24h 1</code>.</span></div><span></span></div>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="ask"><span class="eyebrow">Ask the proxy</span><h3>How many calls reached ConceptNet?</h3><p>One. Upstream stats count only cache misses that were forwarded.</p><span class="via">get_upstream_stats()["overall"]["request_volumes"]</span></div>
+      <div class="ask"><span class="eyebrow">Ask the proxy</span><h3>How much of the hourly budget is used?</h3><p>One request this hour for conceptnet, out of the default 1000.</p><span class="via">get_throttling_stats()["requests_per_domain"]</span></div>
+      <div class="ask"><span class="eyebrow">Ask the proxy</span><h3>When will it ask again?</h3><p>After 7200 seconds, the mapping's TTL. An expired entry is removed when it is next read, or at startup.</p><span class="via">domain_mappings.conceptnet.ttl_seconds</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="security">
+    <div class="section-head">
+      <div class="eyebrow">The security trade-off</div>
+      <h2>Plain HTTP inside your machine, verified HTTPS outside it</h2>
+      <p>Your client talks to the proxy over plain HTTP on loopback, and the proxy talks to the API over HTTPS with certificate verification left on. That avoids two worse options: turning off certificate checks in your client, or writing a custom client just for caching. The cost is that requests and responses, including any upstream API key you pass through, travel unencrypted between your process and the proxy. Reference API Buddy is meant for public, non-sensitive reference data. If the upstream API is sensitive, or you think something on the machine may be watching local traffic, don't use it.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">Optional proxy key</span><span class="right chip info">require_secure_key</span></div>
+        <div class="panel-body">
+          <p class="small">With <code class="inline">security.require_secure_key</code> on, every request needs the proxy's key, or it gets a 401. The key keeps other software on the machine from using your proxy; it doesn't encrypt anything. Pass your own as <code class="inline">security.secure_key</code>, or read the generated one with <code class="inline">get_secure_key()</code>. Send it any one of four ways:</p>
+          <ul class="slist">
+            <li>Path prefix: <code class="inline">/&lt;key&gt;/conceptnet/c/en/example</code></li>
+            <li>Query: <code class="inline">?key=&lt;key&gt;</code></li>
+            <li>Header: <code class="inline">X-API-Buddy-Key: &lt;key&gt;</code></li>
+            <li>Header: <code class="inline">Authorization: Bearer &lt;key&gt;</code></li>
+          </ul>
+          <p class="small muted">The key is removed before the request is matched, cached and forwarded, so it never reaches the upstream API.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">Good to know</span></div>
+        <div class="panel-body">
+          <ul class="slist">
+            <li>The proxy key is off by default in the module and on by default in the CLI's generated config.</li>
+            <li>Upstream credentials, such as an <code class="inline">Authorization</code> header for the API itself, pass through unchanged.</li>
+            <li>Headers aren't part of the cache key, so responses fetched with different upstream credentials share one cache entry.</li>
+            <li>The admin endpoints are on by default, sit behind the proxy key when it is required, and are limited to 10 requests a minute per client.</li>
+            <li>The server binds to <code class="inline">127.0.0.1</code> unless you choose another host.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="start">
+    <div class="section-head">
+      <div class="eyebrow">Get started</div>
+      <h2>From install to a pipeline that stops repeating itself</h2>
+      <p>The path starts where you are: a pipeline that already calls a reference API through a client whose base URL you can set.</p>
+    </div>
+    <div class="ladder">
+      <div class="rung">
+        <div class="n">1<span>INSTALL</span></div>
+        <div class="do">
+          <h3>Install the package</h3>
+          <p class="muted small">Python 3.10 or later. No other packages come with it.</p>
+          <div class="term"><button class="copy" type="button" data-copy="cmd-install">Copy</button><pre id="cmd-install"><span class="a">pip install reference-api-buddy</span></pre></div>
+        </div>
+        <div class="get"><div class="eyebrow">Unlocks</div><p class="small muted">The <code class="inline">reference_api_buddy</code> module and the <code class="inline">api-buddy</code> command.</p></div>
+      </div>
+      <div class="rung">
+        <div class="n">2<span>MAP</span></div>
+        <div class="do">
+          <h3>Map an API and start the proxy</h3>
+          <p class="muted small">Embedded in your process, in a background thread:</p>
+          <div class="term"><button class="copy" type="button" data-copy="cmd-embed">Copy</button><pre id="cmd-embed"><span class="a">from reference_api_buddy import CachingProxy
+
+proxy = CachingProxy({
+    "server": {"host": "127.0.0.1", "port": 8080},
+    "cache": {"database_path": "./api_cache.db"},
+    "domain_mappings": {
+        "conceptnet": {"upstream": "https://api.conceptnet.io",
+                       "ttl_seconds": 7200},
+    },
+})
+proxy.start(blocking=False)</span></pre></div>
+          <p class="muted small">Or standalone: <code class="inline">api-buddy --generate-config</code> writes <code class="inline">api_buddy_config.json</code>; edit its mappings, then run <code class="inline">api-buddy --config api_buddy_config.json</code>. The generated config turns the proxy key on, and the CLI prints the key at startup.</p>
+        </div>
+        <div class="get"><div class="eyebrow">Unlocks</div><p class="small muted">A local endpoint per API at <code class="inline">http://127.0.0.1:8080/conceptnet/</code>. The cache is in memory unless you set <code class="inline">database_path</code>.</p></div>
+      </div>
+      <div class="rung value">
+        <div class="n">3<span>POINT</span></div>
+        <div class="do">
+          <h3>Point your client at it <span class="chip accent">first value</span></h3>
+          <p class="muted small">Change the client's base URL from <code class="inline">https://api.conceptnet.io</code> to <code class="inline">http://127.0.0.1:8080/conceptnet</code> and run the pipeline twice.</p>
+          <div class="term"><button class="copy" type="button" data-copy="cmd-curl">Copy</button><pre id="cmd-curl"><span class="a">curl "http://127.0.0.1:8080/conceptnet/c/en/example?limit=1"</span></pre></div>
+        </div>
+        <div class="get"><div class="eyebrow">Unlocks</div><p class="small muted">The second run reads from the cache. With a file-backed cache, answers survive restarts, so tomorrow's test run starts warm.</p></div>
+      </div>
+      <div class="rung value">
+        <div class="n">4<span>TUNE</span></div>
+        <div class="do">
+          <h3>Set TTLs and limits per API <span class="chip accent">value compounds</span></h3>
+          <p class="muted small">Add more mappings (DBpedia, Wikidata, a paid search API), each with its own TTL and limits.</p>
+          <div class="term"><pre><span class="a">"wikidata": {"upstream": "https://www.wikidata.org",
+             "ttl_seconds": 604800,
+             "max_requests_per_second": 5,
+             "max_requests_per_minute": 60}</span>
+<span class="c"># hourly: throttling.domain_limits.wikidata, or default_requests_per_hour</span></pre></div>
+        </div>
+        <div class="get"><div class="eyebrow">Unlocks</div><p class="small muted">Every API your pipeline uses is cached for as long as its data stays useful, and cache misses stay within the provider's limits without retry code in your client.</p></div>
+      </div>
+      <div class="rung">
+        <div class="n">5<span>WATCH</span></div>
+        <div class="do">
+          <h3>Watch what it saves</h3>
+          <div class="term"><button class="copy" type="button" data-copy="cmd-watch">Copy</button><pre id="cmd-watch"><span class="a">monitor = proxy.get_monitoring_manager()
+monitor.get_cache_stats()["hit_rate"]
+monitor.get_upstream_stats()["by_domain"]</span></pre></div>
+        </div>
+        <div class="get"><div class="eyebrow">Unlocks</div><p class="small muted">Hit rate, upstream volumes and error rates per API over the last 24 hours, and how close each API is to its hourly limit.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="flow">
+    <div class="section-head">
+      <div class="eyebrow">In depth</div>
+      <h2>Cache first, then coalesce, then throttle</h2>
+      <p>The order of checks is what makes the proxy useful under a strict rate limit. A cache hit never waits and never counts against a limit. A miss that another thread is already fetching waits for that answer instead of making its own call. Only a genuine new request is throttled, and only it is recorded.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="eyebrow">One request through the proxy</span><span class="right chip ok">ships</span></div>
+      <div class="panel-body" style="overflow-x: auto">
+        <div class="flow">
+          <div class="step">Proxy key<small>401 if required and missing</small></div>
+          <span class="link"></span>
+          <div class="step">Mapping<small>404 if not mapped</small></div>
+          <span class="link"></span>
+          <div class="step hl">Cache<small>hit: answer now</small></div>
+          <span class="link"></span>
+          <div class="step">In flight?<small>wait up to 60 s</small></div>
+          <span class="link"></span>
+          <div class="step">Rate limits<small>sleep, or 429</small></div>
+          <span class="link"></span>
+          <div class="step">Upstream<small>HTTPS</small></div>
+          <span class="link"></span>
+          <div class="step">Store<small>2xx only</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">Throttling: wait, then refuse</span></div>
+        <div class="panel-body">
+          <p class="small">On a miss the proxy works out how long it would have to wait to stay inside every configured window (per second, per minute, per hour) and takes the longest. If that wait is no more than <code class="inline">throttling.progressive_max_delay</code> (300 seconds by default), it sleeps and then forwards the request. If it is longer, it answers <code class="inline">429</code> with <code class="inline">Retry-After</code>, <code class="inline">X-RateLimit-Limit</code>, <code class="inline">X-RateLimit-Remaining</code> and <code class="inline">X-RateLimit-Reset</code>.</p>
+          <p class="small muted">The windows slide: each counts the requests recorded in the last second, minute or hour.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">Coalescing: one call for many callers</span></div>
+        <div class="panel-body">
+          <p class="small">When a parallel step asks for the same uncached resource from several threads, the first thread fetches it and the others wait for its result. If the fetch fails, every waiter gets the error; if it takes longer than 60 seconds, the waiters get <code class="inline">504</code>. Only GET and POST are cached and coalesced; PUT and DELETE are forwarded each time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ships">
+    <div class="section-head">
+      <div class="eyebrow">What ships</div>
+      <h2>The module, the command and the endpoints</h2>
+      <p>Everything below is in release 0.5.3. The <a href="https://github.com/tinkermonkey/reference-api-buddy#readme" target="_blank" rel="noopener">README</a> has the full configuration example.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Surface</th><th>Names</th><th>What you get</th></tr></thead>
+        <tbody>
+          <tr><td>Module</td><td><code>CachingProxy(config)</code>, <code>start(blocking=False)</code>, <code>stop()</code>, <code>is_running()</code>, context manager</td><td>The proxy in a background thread of your process</td></tr>
+          <tr><td>Module</td><td><code>get_secure_key()</code>, <code>clear_cache()</code>, <code>update_config(path, value)</code>, <code>reload_config(config)</code></td><td>The proxy key, an empty cache, and config changes at runtime</td></tr>
+          <tr><td>Monitoring</td><td><code>get_monitoring_manager()</code> → <code>get_cache_stats</code>, <code>get_upstream_stats</code>, <code>get_throttling_stats</code>, <code>get_database_stats</code>, <code>get_proxy_health</code></td><td>Hit rate and entry counts; upstream volumes, response times and error rates per API over 24 hours; limits and current-hour counts; database size and health; uptime and threads</td></tr>
+          <tr><td>CLI</td><td><code>api-buddy --config FILE</code>, <code>--host</code>, <code>--port</code>, <code>--log-level</code>, <code>--generate-config</code>, <code>--security-key-only</code>, <code>--version</code></td><td>The proxy as its own process</td></tr>
+          <tr><td>Admin (GET)</td><td><code>/admin/health</code>, <code>/admin/status</code>, <code>/admin/config</code>, <code>/admin/domains</code>, <code>/admin/cache</code>, <code>/admin/cache/&lt;domain&gt;</code></td><td>JSON health and summaries; fields named like a key, secret, password or token are masked in <code>/admin/config</code></td></tr>
+          <tr><td>Admin (POST)</td><td><code>/admin/validate-config</code></td><td>Checks a JSON config without applying it</td></tr>
+          <tr><td>Config</td><td><code>server</code>, <code>security</code>, <code>cache</code>, <code>throttling</code>, <code>domain_mappings</code>, <code>logging</code>, <code>admin</code></td><td>Validated at construction; an invalid config raises <code>ValueError</code> listing every problem</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Config key</th><th>Default</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>domain_mappings.&lt;name&gt;.upstream</code></td><td>none</td><td>The HTTPS base URL that <code>/&lt;name&gt;/…</code> forwards to</td></tr>
+          <tr><td><code>domain_mappings.&lt;name&gt;.ttl_seconds</code></td><td><code>cache.default_ttl_seconds</code></td><td>How long this API's responses are kept</td></tr>
+          <tr><td><code>domain_mappings.&lt;name&gt;.max_requests_per_second</code>, <code>…per_minute</code></td><td>off</td><td>Short-window limits for this API</td></tr>
+          <tr><td><code>throttling.default_requests_per_hour</code></td><td>1000</td><td>Hourly limit for each API</td></tr>
+          <tr><td><code>throttling.domain_limits.&lt;name&gt;</code></td><td>the default</td><td>Hourly limit for one API</td></tr>
+          <tr><td><code>throttling.progressive_max_delay</code></td><td>300</td><td>Longest wait, in seconds, before a 429</td></tr>
+          <tr><td><code>cache.database_path</code></td><td><code>:memory:</code></td><td>SQLite file for the cache and metrics</td></tr>
+          <tr><td><code>cache.default_ttl_seconds</code></td><td>86400</td><td>TTL for APIs without their own</td></tr>
+          <tr><td><code>cache.max_cache_entries</code></td><td>1000</td><td>Least recently used entries are evicted beyond this</td></tr>
+          <tr><td><code>cache.max_cache_response_size</code></td><td>10485760</td><td>Larger responses are passed through but not cached</td></tr>
+          <tr><td><code>security.require_secure_key</code></td><td>false</td><td>Require the proxy key on every request</td></tr>
+          <tr><td><code>server.host</code>, <code>server.port</code></td><td>127.0.0.1, 8080</td><td>Where the proxy listens; port 0 picks a free one</td></tr>
+          <tr><td><code>admin.enabled</code></td><td>true</td><td>Serve the <code>/admin/</code> endpoints</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="value">
+    <div class="section-head">
+      <div class="eyebrow">Value</div>
+      <h2>What it gives a pipeline under development</h2>
+    </div>
+    <div class="values">
+      <div class="value"><h3><i data-icon="database"></i>Fewer repeat calls</h3><p>Each distinct request reaches the API once per TTL, however often the pipeline runs.</p></div>
+      <div class="value"><h3><i data-icon="shield"></i>Limits kept for you</h3><p>Misses wait their turn inside per-second, per-minute and per-hour limits; hits never wait.</p></div>
+      <div class="value"><h3><i data-icon="workflow"></i>Bursts collapse</h3><p>Parallel requests for the same resource share one upstream call.</p></div>
+      <div class="value"><h3><i data-icon="lock"></i>TLS left on</h3><p>No disabled certificate checks and no custom client: only the base URL changes.</p></div>
+      <div class="value"><h3><i data-icon="history"></i>Warm restarts</h3><p>With a file-backed cache, answers survive restarts and are shared by every run on the machine.</p></div>
+      <div class="value"><h3><i data-icon="box"></i>Nothing extra to install</h3><p>Standard library only, so it adds no dependencies to the project that embeds it.</p></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="eyebrow">You'll know it's working when</span></div>
+      <div class="panel-body">
+        <ul class="checks">
+          <li>A second run of the same pipeline is faster, and <code class="inline">hit_rate</code> climbs toward 1.</li>
+          <li><code class="inline">total_requests_last_24h</code> for an API stays near the number of distinct requests, not the number of runs.</li>
+          <li>The API's own rate-limit errors stop appearing in your pipeline's logs.</li>
+          <li>The cache file is still there and still answering after a restart.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small muted">Used by <a href="https://github.com/tinkermonkey/context-studio" target="_blank" rel="noopener">Context Studio</a>, which embeds it as the proxy for its reference sources.</p>
+  </section>
+
+  <section class="section" id="status">
+    <div class="section-head">
+      <div class="eyebrow">Where it stands</div>
+      <h2>What works, what's moving, what's known</h2>
+      <p>As of 2026-12-10 on <code class="inline">main</code>. After the functional gaps below are closed, the package moves to maintenance only, with a weekly check for security issues (<a href="https://github.com/tinkermonkey/reference-api-buddy/issues/24" target="_blank" rel="noopener">#24</a>).</p>
+    </div>
+    <div class="grid-3 status">
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">Works today</span><span class="right chip ok">v0.5.3</span></div>
+        <div class="panel-body">
+          <ul class="slist">
+            <li>Caching of GET and POST in SQLite or memory, with per-API TTLs, compression and LRU eviction</li>
+            <li>Request coalescing for identical misses</li>
+            <li>Per-second, per-minute and per-hour limits on misses</li>
+            <li>Optional proxy key in four placements</li>
+            <li>Monitoring manager and admin endpoints</li>
+            <li>The <code class="inline">api-buddy</code> CLI</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">In progress</span><span class="right chip accent">gaps</span></div>
+        <div class="panel-body">
+          <ul class="slist">
+            <li>Forward PATCH requests, which get 501 today: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/29" target="_blank" rel="noopener">#29</a></li>
+            <li>A patch release with that fix: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/31" target="_blank" rel="noopener">#31</a></li>
+            <li>Tracking: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/30" target="_blank" rel="noopener">#30</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="eyebrow">Ideas, not planned</span><span class="right chip">set aside</span></div>
+        <div class="panel-body">
+          <ul class="slist">
+            <li>Historical metrics over time windows: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/16" target="_blank" rel="noopener">#16</a></li>
+            <li>Adapters to external monitoring systems: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/17" target="_blank" rel="noopener">#17</a></li>
+            <li>Custom metrics from the parent application: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/18" target="_blank" rel="noopener">#18</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="limits">
+      <div class="eyebrow">Good to know (no issue yet)</div>
+      <ul>
+        <li><code class="inline">proxy.get_metrics()</code> counts only throttled requests; use the monitoring manager for hits and misses.</li>
+        <li><code class="inline">clear_cache(domain)</code> doesn't remove a single API's entries, because cache keys are hashes; <code class="inline">clear_cache()</code> with no argument empties the whole cache.</li>
+        <li>The entry count and hit rate in <code class="inline">/admin/cache</code> and <code class="inline">/admin/domains</code> can disagree with the monitoring manager's.</li>
+        <li>The upstream timeout is fixed at 60 seconds; <code class="inline">server.request_timeout</code> is validated but not used.</li>
+        <li>The throttle manager has exponential backoff code, but the request path doesn't use it: limits wait, then refuse, as described above.</li>
+      </ul>
+    </div>
+    <div class="links">
+      <a class="xlink" href="https://github.com/tinkermonkey/reference-api-buddy#readme" target="_blank" rel="noopener"><span class="to">README</span><b>Install and configuration</b><span>The full configuration example and development setup.</span></a>
+      <a class="xlink" href="https://github.com/tinkermonkey/reference-api-buddy/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="to">Changelog</span><b>What changed in each release</b><span>Including the 0.5.3 proxy-key fixes.</span></a>
+      <a class="xlink" href="https://pypi.org/project/reference-api-buddy/" target="_blank" rel="noopener"><span class="to">PyPI</span><b>reference-api-buddy</b><span>Releases and install.</span></a>
+    </div>
+  </section>
+</section>
+
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span class="live"><span class="dot"></span>reference-api-buddy</span>
+      <span>127.0.0.1:8080</span><span>v0.5.3</span>
+      <span id="status-page">overview</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  var P = {
+    compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+    layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+    workflow: '<rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+    lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    play: '<path d="m6 3 14 9-14 9z"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+    box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>'
+  };
+  document.querySelectorAll('i[data-icon]').forEach(function (el) {
+    el.outerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[el.dataset.icon] || '') + '</svg>';
+  });
+
+  // On-page nav: mark the section in view.
+  var links = Array.prototype.slice.call(document.querySelectorAll('[data-nav]'));
+  var targets = links.map(function (a) { return document.getElementById(a.dataset.nav); });
+  var crumb = document.getElementById('crumb'), status = document.getElementById('status-page');
+  function spy() {
+    var current = 0;
+    targets.forEach(function (t, i) { if (t && t.getBoundingClientRect().top < 140) current = i; });
+    links.forEach(function (a, i) {
+      if (i === current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    var name = current === 0 ? 'overview' : links[current].dataset.nav;
+    crumb.textContent = name; status.textContent = name;
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+
+  // Copy buttons: clipboard, or select the text when the clipboard isn't available.
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = document.getElementById(btn.dataset.copy);
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+      var fallback = function () {
+        var r = document.createRange(); r.selectNodeContents(pre);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected';
+      };
+      try { navigator.clipboard.writeText(pre.textContent).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

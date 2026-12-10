@@ -17,6 +17,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).parent.parent.parent.absolute()
 sys.path.append(str(PROJECT_ROOT))
 
+import reference_api_buddy  # noqa: E402
 from tests.helpers import free_port  # noqa: E402
 
 
@@ -118,7 +119,7 @@ class TestCLIIntegration:
         )
 
         assert result.returncode == 0
-        assert "0.1.0" in result.stdout
+        assert reference_api_buddy.__version__ in result.stdout
 
     def test_cli_generate_config_integration(self):
         """Test CLI config generation integration."""
