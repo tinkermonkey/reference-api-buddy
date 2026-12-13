@@ -2,60 +2,45 @@
 
 ## Overview
 
-The performance test suite validates that the Reference API Buddy proxy maintains acceptable performance characteristics under various load conditions. The tests are organized into four main categories, each testing different aspects of proxy performance.
+The performance test suite checks that the Reference API Buddy proxy stays responsive under sequential, concurrent and sustained load. The tests are in `test_proxy_performance.py`, in three classes. They call jsonplaceholder.typicode.com live, so they carry the `network` marker and are deselected by default.
 
 ## Test Categories
 
 ### 1. TestBasicPerformance
-Basic performance validation for sequential requests and cache behavior.
+Sequential requests and cache behavior.
 
 **Tests:**
-- `test_sequential_requests_performance`: Validates cache hit vs miss performance
-- `test_repeated_requests_performance`: Tests repeated requests to the same endpoint
+- `test_sequential_requests_performance`: five endpoints requested twice, comparing cache misses with cache hits
+- `test_repeated_requests_performance`: 50 requests to the same endpoint
 
 **Key Assertions:**
-- Cache hits must be significantly faster than cache misses
-- Cache hit average response time < 100ms
+- Cache hits are faster on average than misses, and the slowest hit is faster than the fastest miss
+- Cache hit average response time < 25ms
 - Cache miss average response time < 5 seconds
-- 95th percentile response time < 200ms
+- Repeated requests: average < 25ms, 95th percentile < 50ms, slowest < 1 second
 
 ### 2. TestConcurrentPerformance
-Tests concurrent request handling capabilities.
+Concurrent request handling.
 
 **Tests:**
-- `test_concurrent_requests_same_endpoint`: 50 concurrent requests to the same endpoint
-- `test_concurrent_requests_different_endpoints`: Concurrent requests to 30 different endpoints
+- `test_concurrent_requests_same_endpoint`: 50 requests to the same endpoint from 10 workers (skipped when `CI=true`)
+- `test_concurrent_requests_different_endpoints`: 30 different endpoints from 15 workers
 
 **Key Assertions:**
-- Throughput > 20 requests/second for same endpoint
-- Throughput > 5 requests/second for different endpoints
-- Average response time < 500ms under concurrent load
-- 95th percentile < 1 second
+- Every request succeeds
+- Same endpoint: throughput > 20 requests/second, average < 500ms, 95th percentile < 1 second
+- Different endpoints: throughput > 5 requests/second, average < 2 seconds
 
 ### 3. TestLoadPerformance
-High-stress load testing scenarios.
+Higher-volume load.
 
 **Tests:**
 - `test_high_volume_sequential_load`: 100 sequential requests
-- `test_sustained_concurrent_load`: 20 workers × 10 requests each (200 total)
+- `test_sustained_concurrent_load`: 20 workers × 10 requests each (200 total) over 10 endpoints
 
 **Key Assertions:**
-- Error rate < 5% under high load
-- Success rate > 90% under sustained load
-- Sustained throughput > 15 requests/second
-- Average response time < 1 second under load
-
-### 4. TestCachePerformance
-Cache-specific performance validation.
-
-**Tests:**
-- `test_cache_hit_vs_miss_performance`: Direct comparison of cache performance
-- `test_mixed_cache_hit_miss_performance`: Mixed workload performance
-
-**Key Assertions:**
-- Cache speedup factor > 3x
-- Cache hits < 100ms average
-- Mixed workload average < 500ms
+- Sequential: error rate < 5%, average < 200ms
+- Sustained: success rate > 90%, throughput > 15 requests/second, average < 1 second, 95th percentile < 2 seconds
 
 ## Performance Metrics
 
@@ -73,31 +58,33 @@ Tests use a separate configuration to avoid interference:
 - **Port:** 18081 (different from smoke tests)
 - **Cache Database:** Temporary file per test
 - **Logging:** Reduced verbosity for performance
-- **Endpoints:** jsonplaceholder.typicode.com and httpbin.org
+- **Endpoints:** jsonplaceholder.typicode.com (an httpbin.org mapping is configured but not requested)
 
 ## Running the Tests
 
 ```bash
-# Run all performance tests
-pytest tests/performance_tests/ -v
+# Run all performance tests (they are deselected unless the network marker is selected)
+make test-performance
+# or
+pytest tests/performance_tests/ -m network -v
 
-# Run specific test category
-pytest tests/performance_tests/test_placeholder.py::TestBasicPerformance -v
+# Run one test class
+pytest tests/performance_tests/test_proxy_performance.py::TestBasicPerformance -m network -v
 
 # Run with timing output
-pytest tests/performance_tests/ -v --durations=10
+pytest tests/performance_tests/ -m network -v --durations=10
 ```
 
 ## Performance Baselines
 
-The test suite establishes the following performance baselines:
+The thresholds the tests assert, gathered by kind of request:
 
-| Metric | Cache Hit | Cache Miss | Concurrent | Load |
-|--------|-----------|------------|------------|------|
-| Average Response Time | < 100ms | < 5s | < 500ms | < 1s |
-| 95th Percentile | < 200ms | N/A | < 1s | < 2s |
+| Metric | Cache Hit | Cache Miss | Concurrent (same endpoint) | Sustained Load |
+|--------|-----------|------------|----------------------------|----------------|
+| Average Response Time | < 25ms | < 5s | < 500ms | < 1s |
+| 95th Percentile | < 50ms | N/A | < 1s | < 2s |
 | Throughput | N/A | N/A | > 20 req/s | > 15 req/s |
-| Error Rate | < 1% | < 1% | < 5% | < 10% |
+| Failures allowed | none | none | none | < 10% |
 
 ## Test Architecture
 
