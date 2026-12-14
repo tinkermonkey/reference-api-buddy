@@ -7904,3 +7904,269 @@ testing.testcasesketch.test-proxy-key-not-in-access-log-test-percent-encoded-key
     created_at: 2026-11-25T14:20:45.901Z
     updated_at: 2026-11-25T14:20:45.901Z
     version: 1
+testing.testcasesketch.test-patch-forwarding-test-patch-reaches-upstream-with-its-body:
+  id: cda14fc3-1f9b-49b8-a450-bfb8e33fb40e
+  path: testing.testcasesketch.test-patch-forwarding-test-patch-reaches-upstream-with-its-body
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestPatchForwarding.test_patch_reaches_upstream_with_its_body
+  description: A PATCH reaches the upstream with its path, query, body and Content-Type.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestPatchForwarding.test_patch_reaches_upstream_with_its_body
+  metadata:
+    created_at: 2026-12-14T20:16:51.706Z
+    updated_at: 2026-12-14T20:16:51.706Z
+    version: 1
+testing.testcasesketch.test-patch-forwarding-test-patch-is-never-cached:
+  id: 2eca0ce3-6254-404f-bef8-ea6299fadc5e
+  path: testing.testcasesketch.test-patch-forwarding-test-patch-is-never-cached
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestPatchForwarding.test_patch_is_never_cached
+  description: Two identical PATCHes both reach the upstream.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestPatchForwarding.test_patch_is_never_cached
+  metadata:
+    created_at: 2026-12-14T20:16:51.706Z
+    updated_at: 2026-12-14T20:16:51.706Z
+    version: 1
+testing.testcasesketch.test-write-method-bodies-test-body-reaches-upstream:
+  id: 43ef4514-6b1b-45fc-a2fa-b3aced317833
+  path: testing.testcasesketch.test-write-method-bodies-test-body-reaches-upstream
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestWriteMethodBodies.test_body_reaches_upstream
+  description: PUT and DELETE bodies reach the upstream.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestWriteMethodBodies.test_body_reaches_upstream
+  metadata:
+    created_at: 2026-12-14T20:16:51.706Z
+    updated_at: 2026-12-14T20:16:51.706Z
+    version: 1
+testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table:
+  id: 5c9ca6c3-3e75-4e84-94c7-e6e1d593c578
+  path: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestDataMigrationEdgeCases.test_schema_initialization_retries_locked_table
+  description: A shared-cache table lock during schema creation is retried, not raised (#36).
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/unit_tests/test_database_manager_edge_cases.py
+        symbol: TestDataMigrationEdgeCases.test_schema_initialization_retries_locked_table
+  metadata:
+    created_at: 2026-12-14T20:16:51.706Z
+    updated_at: 2026-12-14T20:16:51.706Z
+    version: 1
+testing.testcasesketch.test-patch-forwarding-test-patch-without-a-body:
+  id: 30e886c7-b1f3-4ef1-a418-f5be7d576e30
+  path: testing.testcasesketch.test-patch-forwarding-test-patch-without-a-body
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestPatchForwarding.test_patch_without_a_body
+  description: A PATCH with no body reaches the upstream with an empty body.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestPatchForwarding.test_patch_without_a_body
+  metadata:
+    created_at: 2026-12-14T20:21:44.857Z
+    updated_at: 2026-12-14T20:21:44.857Z
+    version: 1
+testing.testcasesketch.test-patch-forwarding-test-patch-status-is-passed-through:
+  id: 3f9b3a17-1c5a-44d9-9f8f-c8c9377e6075
+  path: testing.testcasesketch.test-patch-forwarding-test-patch-status-is-passed-through
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestPatchForwarding.test_patch_status_is_passed_through
+  description: The upstream's status for a PATCH is passed through.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestPatchForwarding.test_patch_status_is_passed_through
+  metadata:
+    created_at: 2026-12-14T20:21:44.858Z
+    updated_at: 2026-12-14T20:21:44.858Z
+    version: 1
+testing.testcasesketch.test-write-method-bodies-test-post-body-still-reaches-upstream-and-is-cached:
+  id: 8ab516a2-1265-49d2-9536-5a262ae20f80
+  path: testing.testcasesketch.test-write-method-bodies-test-post-body-still-reaches-upstream-and-is-cached
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestWriteMethodBodies.test_post_body_still_reaches_upstream_and_is_cached
+  description: A POST body still reaches the upstream and the POST is still cached.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestWriteMethodBodies.test_post_body_still_reaches_upstream_and_is_cached
+  metadata:
+    created_at: 2026-12-14T20:21:44.858Z
+    updated_at: 2026-12-14T20:21:44.858Z
+    version: 1
+testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists:
+  id: 6bdf4404-d09b-4bb0-9d2d-f4cdf5edaae8
+  path: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestDataMigrationEdgeCases.test_schema_initialization_raises_when_lock_persists
+  description: A lock that outlasts every retry during schema creation is raised.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/unit_tests/test_database_manager_edge_cases.py
+        symbol: TestDataMigrationEdgeCases.test_schema_initialization_raises_when_lock_persists
+  metadata:
+    created_at: 2026-12-14T20:21:44.858Z
+    updated_at: 2026-12-14T20:21:44.858Z
+    version: 1
+testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling:
+  id: b8af8d45-57ff-4155-b2b1-9cc2375005f8
+  path: testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestDataMigrationEdgeCases.test_failed_statement_rolls_back_before_pooling
+  description: A connection left in a transaction by a failed statement is rolled back before reuse.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/unit_tests/test_database_manager_edge_cases.py
+        symbol: TestDataMigrationEdgeCases.test_failed_statement_rolls_back_before_pooling
+  metadata:
+    created_at: 2026-12-14T20:21:44.858Z
+    updated_at: 2026-12-14T20:21:44.858Z
+    version: 1
+testing.testcasesketch.test-unreadable-bodies-test-invalid-content-length-is-a-bad-request:
+  id: ada5dd13-ea93-4c0d-8e8d-02b13927976d
+  path: testing.testcasesketch.test-unreadable-bodies-test-invalid-content-length-is-a-bad-request
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestUnreadableBodies.test_invalid_content_length_is_a_bad_request
+  description: An invalid or negative Content-Length on a write method is answered 400 and nothing reaches the upstream.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestUnreadableBodies.test_invalid_content_length_is_a_bad_request
+  metadata:
+    created_at: 2026-12-14T20:29:40.521Z
+    updated_at: 2026-12-14T20:29:40.521Z
+    version: 1
+testing.testcasesketch.test-unreadable-bodies-test-chunked-body-is-forwarded-with-a-content-length:
+  id: 544a52ad-0250-43f2-9761-b42644d98b85
+  path: testing.testcasesketch.test-unreadable-bodies-test-chunked-body-is-forwarded-with-a-content-length
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestUnreadableBodies.test_chunked_body_is_forwarded_with_a_content_length
+  description: A chunked PUT body is decoded (chunk extensions and trailers dropped) and reaches the upstream whole.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestUnreadableBodies.test_chunked_body_is_forwarded_with_a_content_length
+  metadata:
+    created_at: 2026-12-14T20:29:40.521Z
+    updated_at: 2026-12-14T20:29:40.521Z
+    version: 1
+testing.testcasesketch.test-unreadable-bodies-test-invalid-chunk-size-is-a-bad-request:
+  id: 11d688e8-e829-4553-9bd1-069d26abad89
+  path: testing.testcasesketch.test-unreadable-bodies-test-invalid-chunk-size-is-a-bad-request
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestUnreadableBodies.test_invalid_chunk_size_is_a_bad_request
+  description: A chunked body with an invalid chunk size is answered 400 and nothing reaches the upstream.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestUnreadableBodies.test_invalid_chunk_size_is_a_bad_request
+  metadata:
+    created_at: 2026-12-14T20:29:40.521Z
+    updated_at: 2026-12-14T20:29:40.521Z
+    version: 1
+testing.testcasesketch.test-unreadable-bodies-test-transfer-encoding-is-not-copied-upstream:
+  id: 28f4c550-e84e-4027-84f9-c38766493504
+  path: testing.testcasesketch.test-unreadable-bodies-test-transfer-encoding-is-not-copied-upstream
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestUnreadableBodies.test_transfer_encoding_is_not_copied_upstream
+  description: A client's Transfer-Encoding header is not copied to the upstream request.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/integration_tests/test_write_methods.py
+        symbol: TestUnreadableBodies.test_transfer_encoding_is_not_copied_upstream
+  metadata:
+    created_at: 2026-12-14T20:29:40.521Z
+    updated_at: 2026-12-14T20:29:40.521Z
+    version: 1
+testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling:
+  id: b0ed8fb5-5106-434f-8c5e-09a03cba4ddc
+  path: testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: TestDataMigrationEdgeCases.test_any_failed_write_rolls_back_before_pooling
+  description: A write that fails with an error other than a lock (an IntegrityError) leaves no pooled connection in a transaction.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: tests/unit_tests/test_database_manager_edge_cases.py
+        symbol: TestDataMigrationEdgeCases.test_any_failed_write_rolls_back_before_pooling
+  metadata:
+    created_at: 2026-12-14T20:29:40.521Z
+    updated_at: 2026-12-14T20:29:40.521Z
+    version: 1

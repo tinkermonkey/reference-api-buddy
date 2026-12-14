@@ -5,8 +5,7 @@ data-model.objectschema.cached-response:
   type: objectschema
   layer_id: data-model
   name: Cached Response
-  description: "Dataclass for a cached HTTP response: body bytes, headers, status,
-    creation time, TTL, access count and last access."
+  description: "Dataclass for a cached HTTP response: body bytes, headers, status, creation time, TTL, access count and last access."
   attributes:
     type: object
     required:
@@ -31,9 +30,7 @@ data-model.objectschema.throttle-state-record:
   type: objectschema
   layer_id: data-model
   name: Throttle State Record
-  description: "Dataclass of throttle counters (violations, delay_seconds,
-    last_violation, total_requests). Not used: ThrottleManager keeps its own
-    ThrottleState class."
+  description: "Dataclass of throttle counters (violations, delay_seconds, last_violation, total_requests). Not used: ThrottleManager keeps its own ThrottleState class."
   attributes:
     type: object
   source_reference:
@@ -52,9 +49,7 @@ data-model.objectschema.request-metrics-record:
   type: objectschema
   layer_id: data-model
   name: Request Metrics Record
-  description: Dataclass for one request's metrics (domain, method, cache_hit,
-    response time, size, timestamp). Declared but not used; rows are written
-    straight to the metrics table.
+  description: Dataclass for one request's metrics (domain, method, cache_hit, response time, size, timestamp). Declared but not used; rows are written straight to the metrics table.
   attributes:
     type: object
   source_reference:
@@ -73,8 +68,7 @@ data-model.objectschema.proxy-metrics-record:
   type: objectschema
   layer_id: data-model
   name: Proxy Metrics Record
-  description: Dataclass of overall counters with hit_rate and
-    average_response_time. Declared but not used.
+  description: Dataclass of overall counters with hit_rate and average_response_time. Declared but not used.
   attributes:
     type: object
   source_reference:
@@ -93,8 +87,7 @@ data-model.objectschema.proxy-configuration:
   type: objectschema
   layer_id: data-model
   name: Proxy Configuration
-  description: The configuration dictionary passed to CachingProxy and the CLI;
-    defaults in core/config.py DEFAULT_CONFIG.
+  description: The configuration dictionary passed to CachingProxy and the CLI; defaults in core/config.py DEFAULT_CONFIG.
   attributes:
     type: object
   source_reference:
@@ -227,8 +220,7 @@ data-model.objectschema.domain-mapping:
   type: objectschema
   layer_id: data-model
   name: Domain Mapping
-  description: One domain_mappings entry, keyed by the domain key used as the
-    first path segment.
+  description: One domain_mappings entry, keyed by the domain key used as the first path segment.
   attributes:
     type: object
     required:

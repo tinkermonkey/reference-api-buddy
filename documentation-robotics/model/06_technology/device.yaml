@@ -5,8 +5,7 @@ technology.device.developer-workstation:
   type: device
   layer_id: technology
   name: Developer Workstation
-  description: The machine that runs the pipeline and the proxy (Linux, macOS or
-    Windows per the CI matrix).
+  description: The machine that runs the pipeline and the proxy (Linux, macOS or Windows per the CI matrix).
   attributes:
     deviceType: workstation
   source_reference:

@@ -131,8 +131,7 @@ apm.metricinstrument.upstream-responses-by-status:
   type: metricinstrument
   layer_id: apm
   name: upstream responses by status
-  description: Upstream responses by status code from the metrics table; 4xx and
-    5xx count as errors.
+  description: Upstream responses by status code from the metrics table; 4xx and 5xx count as errors.
   attributes:
     type: Counter
     unit: "{request}"
@@ -153,8 +152,7 @@ apm.metricinstrument.cache-engine-statistics:
   type: metricinstrument
   layer_id: apm
   name: cache engine statistics
-  description: CacheEngine hits, misses, sets, evictions, expirations and
-    compression counts.
+  description: CacheEngine hits, misses, sets, evictions, expirations and compression counts.
   attributes:
     type: ObservableGauge
     unit: "{entry}"

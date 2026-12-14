@@ -123,7 +123,7 @@ config = {
 
 What the settings do:
 
-- **Caching.** GET and POST responses with a 2xx status are cached; errors and 429s never are. The cache key is the method and the URL with its query parameters sorted, plus the body for a POST. Headers are not part of the key, so responses fetched with different upstream credentials share an entry. Bodies over 1 KB are stored compressed. PUT and DELETE are forwarded without caching; PATCH is not supported yet.
+- **Caching.** GET and POST responses with a 2xx status are cached; errors and 429s never are. The cache key is the method and the URL with its query parameters sorted, plus the body for a POST. Headers are not part of the key, so responses fetched with different upstream credentials share an entry. Bodies over 1 KB are stored compressed. PUT, PATCH and DELETE are forwarded with their bodies and never cached.
 - **Rate limits.** On a cache miss the proxy works out how long it would have to wait to stay inside every window (per second, per minute, per hour) and sleeps for the longest. If that wait is more than `progressive_max_delay`, it answers `429` with `Retry-After` and `X-RateLimit-*` headers instead. Cache hits never wait.
 - **Proxy key.** With `require_secure_key` on, send the key as a path prefix (`/<key>/conceptnet/...`), as `?key=<key>`, as `X-API-Buddy-Key: <key>`, or as `Authorization: Bearer <key>`. Read it with `proxy.get_secure_key()`. It is removed before the request is cached or forwarded, so it never reaches the upstream API; the API's own credentials pass through unchanged.
 

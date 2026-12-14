@@ -196,9 +196,10 @@ class TestExceptionHandling:
             mock_forward.side_effect = Exception("Test exception")
             handler._handle_request("GET")
 
-            # Should write traceback to response
+            # The client gets a plain 500; the traceback stays in the log
             wfile_content = handler.wfile.getvalue()
             assert b"Internal Server Error" in wfile_content
+            assert b"Traceback" not in wfile_content
 
 
 class TestLoggerFallback:

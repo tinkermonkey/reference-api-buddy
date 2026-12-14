@@ -21,7 +21,33 @@ from reference_api_buddy.security.manager import PROXY_KEY_HEADER
 from reference_api_buddy.utils.logger import get_logger
 
 # Request headers never copied to the upstream request: hop-by-hop framing, and the proxy's own key.
-_UPSTREAM_EXCLUDED_HEADERS = {"host", "connection", "content-length", PROXY_KEY_HEADER.lower()}
+# Transfer-Encoding is dropped because the proxy reads the whole body (decoding a chunked one)
+# and forwards it with a Content-Length.
+_UPSTREAM_EXCLUDED_HEADERS = {
+    "host",
+    "connection",
+    "content-length",
+    "transfer-encoding",
+    PROXY_KEY_HEADER.lower(),
+}
+
+# Methods whose request body is read and forwarded upstream. Only POST's body is part of a
+# cache key; PUT, PATCH and DELETE are never cached.
+_BODY_METHODS = ("POST", "PUT", "PATCH", "DELETE")
+
+
+# The longest chunk-size or trailer line read from a chunked request body.
+_MAX_CHUNK_LINE = 65537
+
+
+class _RequestBodyError(Exception):
+    """A request body the proxy can't read, with the status and message to answer it with."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
 
 # What the proxy key is replaced with in the access log.
 _REDACTED = "[REDACTED]"
@@ -260,8 +286,8 @@ class RequestProcessingMixin:
             # Ensure we accept gzip encoding
             req.add_header("Accept-Encoding", "gzip, deflate")
 
-            # Add body for POST requests
-            if body and method == "POST":
+            # Forward the request body (POST, PUT, PATCH, DELETE)
+            if body:
                 req.data = body
 
             self.logger.debug(f"Making {method} request to {real_url} with timeout=60")
@@ -375,6 +401,42 @@ class RequestProcessingMixin:
             error_msg = f"Upstream server error: {str(e)}"
             return error_msg.encode("utf-8"), 502, {"Content-Type": "text/plain"}
 
+    def _read_request_body(self, method: str):
+        """Read the request body of a method that carries one; None for the others."""
+        if method not in _BODY_METHODS:
+            return None
+        if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
+            return self._read_chunked_body()
+        raw_length = self.headers.get("Content-Length", "0")
+        try:
+            length = int(raw_length)
+        except ValueError:
+            raise _RequestBodyError(400, f"Bad Request: invalid Content-Length {raw_length!r}") from None
+        if length < 0:
+            raise _RequestBodyError(400, f"Bad Request: invalid Content-Length {raw_length!r}")
+        return self.rfile.read(length)
+
+    def _read_chunked_body(self) -> bytes:
+        """Decode a chunked request body (RFC 9112 section 7.1), dropping any trailer fields."""
+        chunks = []
+        while True:
+            size_line = self.rfile.readline(_MAX_CHUNK_LINE)
+            try:
+                size = int(size_line.split(b";", 1)[0].strip(), 16)
+            except ValueError:
+                raise _RequestBodyError(400, "Bad Request: invalid chunk size") from None
+            if size < 0:
+                raise _RequestBodyError(400, "Bad Request: invalid chunk size")
+            if size == 0:
+                while self.rfile.readline(_MAX_CHUNK_LINE) not in (b"\r\n", b"\n", b""):
+                    pass
+                return b"".join(chunks)
+            chunk = self.rfile.read(size)
+            if len(chunk) < size:
+                raise _RequestBodyError(400, "Bad Request: chunked body ended early")
+            chunks.append(chunk)
+            self.rfile.readline(_MAX_CHUNK_LINE)
+
     def _handle_request(self, method: str):
         try:
             import time
@@ -442,8 +504,7 @@ class RequestProcessingMixin:
             if matched:
                 target_url = request_path
 
-                # Read request body for POST requests
-                body = self.rfile.read(int(self.headers.get("Content-Length", 0))) if method == "POST" else None
+                body = self._read_request_body(method)
 
                 # Caching - check cache first before any throttling
                 cache_key = None
@@ -484,7 +545,7 @@ class RequestProcessingMixin:
                         self.logger.info(f"Cache miss for key: {cache_key}")
 
                 # Deduplicate concurrent requests for the same resource. Only cacheable
-                # methods have a cache key; PUT/DELETE must never share an in-flight slot.
+                # methods have a cache key; PUT/PATCH/DELETE must never share an in-flight slot.
                 # Do this BEFORE rate limiting to avoid counting duplicate requests.
                 inflight_tracker = getattr(self.proxy, "inflight_tracker", None)
                 if cache_key is not None and inflight_tracker is not None:
@@ -570,20 +631,24 @@ class RequestProcessingMixin:
             # In a real implementation, this would forward the request to the mapped
             # upstream
             self.logger.debug(f"Proxying request for path: {request_path}")
-            # Read request body for POST requests
-            body = self.rfile.read(int(self.headers.get("Content-Length", 0))) if method == "POST" else None
+            body = self._read_request_body(method)
             response_data, status_code, headers = self._forward_request(method, request_path, body, self.headers)
             self.send_response(status_code)
             for k, v in headers.items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(response_data)
+        except _RequestBodyError as e:
+            self.logger.warning(f"Rejected {method} request body: {e.message}")
+            self.send_response(e.status)
+            self.end_headers()
+            self.wfile.write(f"{e.message}\n".encode())
         except Exception as e:
-            self.logger.error(f"Exception while handling request: {e}")
+            # The traceback goes to the log, never to the client.
+            self.logger.error(f"Exception while handling request: {e}\n{traceback.format_exc()}")
             self.send_response(500)
             self.end_headers()
-            tb = traceback.format_exc()
-            self.wfile.write(f"Internal Server Error\n{tb}".encode())
+            self.wfile.write(b"Internal Server Error\n")
 
     # Admin endpoint methods
     def _is_admin_path(self, path: str) -> bool:
@@ -1141,6 +1206,9 @@ class ProxyHTTPRequestHandler(RequestProcessingMixin, BaseHTTPRequestHandler):
 
     def do_PUT(self):
         self._handle_request("PUT")
+
+    def do_PATCH(self):
+        self._handle_request("PATCH")
 
     def do_DELETE(self):
         self._handle_request("DELETE")

@@ -5,8 +5,7 @@ motivation.principle.standard-library-only:
   type: principle
   layer_id: motivation
   name: Standard Library Only
-  description: The package keeps its runtime dependencies to the Python standard
-    library (pyproject dependencies = []) to stay small and easy to embed.
+  description: The package keeps its runtime dependencies to the Python standard library (pyproject dependencies = []) to stay small and easy to embed.
   attributes:
     category: development
   metadata:
@@ -20,10 +19,7 @@ motivation.principle.keep-upstream-tls-verification:
   type: principle
   layer_id: motivation
   name: Keep Upstream TLS Verification
-  description: Clients talk plain HTTP to the local proxy, but every request
-    leaving the machine goes to the upstream over HTTPS with normal certificate
-    verification; the proxy never asks the application to disable certificate
-    checks.
+  description: Clients talk plain HTTP to the local proxy, but every request leaving the machine goes to the upstream over HTTPS with normal certificate verification; the proxy never asks the application to disable certificate checks.
   attributes:
     category: security
   metadata:

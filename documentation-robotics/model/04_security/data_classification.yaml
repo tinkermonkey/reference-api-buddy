@@ -5,8 +5,7 @@ security.dataclassification.public-reference-data:
   type: dataclassification
   layer_id: security
   name: Public Reference Data
-  description: Cached upstream responses are assumed non-sensitive reference data;
-    the cache file is stored unencrypted.
+  description: Cached upstream responses are assumed non-sensitive reference data; the cache file is stored unencrypted.
   source_reference:
     provenance: manual
     locations:

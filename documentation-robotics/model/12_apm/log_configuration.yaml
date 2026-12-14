@@ -5,9 +5,7 @@ apm.logconfiguration.api-buddy-logging:
   type: logconfiguration
   layer_id: apm
   name: API Buddy Logging
-  description: "Package logging configured from the 'logging' config section:
-    colour console handler, optional rotating file handler, optional parent
-    logger."
+  description: "Package logging configured from the 'logging' config section: colour console handler, optional rotating file handler, optional parent logger."
   attributes:
     serviceName: reference-api-buddy
     minimumSeverity: INFO

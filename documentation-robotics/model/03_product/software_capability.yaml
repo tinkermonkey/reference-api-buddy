@@ -33,8 +33,7 @@ product.softwarecapability.rate-limiting-and-throttling:
   type: softwarecapability
   layer_id: product
   name: Rate Limiting And Throttling
-  description: Pace upstream requests per domain inside per-second, per-minute and
-    per-hour limits.
+  description: Pace upstream requests per domain inside per-second, per-minute and per-hour limits.
   attributes:
     status: delivered
   metadata:
@@ -62,8 +61,7 @@ product.softwarecapability.operational-visibility:
   type: softwarecapability
   layer_id: product
   name: Operational Visibility
-  description: Report cache, upstream, database, throttling and health metrics,
-    programmatically and over HTTP.
+  description: Report cache, upstream, database, throttling and health metrics, programmatically and over HTTP.
   attributes:
     status: delivered
   metadata:
@@ -77,8 +75,7 @@ product.softwarecapability.configurable-domain-routing:
   type: softwarecapability
   layer_id: product
   name: Configurable Domain Routing
-  description: Map short domain keys to upstream base URLs with per-domain TTL and
-    limits, validated against defaults.
+  description: Map short domain keys to upstream base URLs with per-domain TTL and limits, validated against defaults.
   attributes:
     status: delivered
   metadata:

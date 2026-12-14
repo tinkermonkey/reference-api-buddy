@@ -5,7 +5,7 @@ api.requestbody.proxied-post-body:
   type: requestbody
   layer_id: api
   name: Proxied POST Body
-  description: Forwarded to the upstream; JSON bodies are normalized for the cache key.
+  description: Forwarded to the upstream; JSON bodies are normalized for the cache key. Read by its Content-Length, or decoded when it is chunked, and forwarded with a Content-Length; an invalid Content-Length or chunk size is refused with 400.
   attributes:
     required: false
   source_reference:
@@ -13,6 +13,8 @@ api.requestbody.proxied-post-body:
     locations:
       - file: reference_api_buddy/core/handler.py
         symbol: RequestProcessingMixin._handle_request
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._read_request_body
   metadata:
     created_at: 2026-11-24T17:55:54.538Z
     updated_at: 2026-11-24T17:55:54.538Z
@@ -35,4 +37,23 @@ api.requestbody.validate-config-body:
   metadata:
     created_at: 2026-11-24T17:55:54.540Z
     updated_at: 2026-11-24T17:55:54.540Z
+    version: 1
+api.requestbody.proxied-write-body:
+  id: 71d6f8a7-7e29-4488-963f-2327b63088c7
+  path: api.requestbody.proxied-write-body
+  spec_node_id: api.requestbody
+  type: requestbody
+  layer_id: api
+  name: Proxied Write Body
+  description: The body of a PUT, PATCH or DELETE, forwarded to the upstream unchanged; never part of a cache key. Read by its Content-Length, or decoded when it is chunked, and forwarded with a Content-Length; an invalid Content-Length or chunk size is refused with 400.
+  attributes:
+    required: false
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._read_request_body
+  metadata:
+    created_at: 2026-12-14T20:16:51.706Z
+    updated_at: 2026-12-14T20:16:51.706Z
     version: 1

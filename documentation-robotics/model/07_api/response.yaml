@@ -5,11 +5,9 @@ api.response.get-proxied-upstream-request-200:
   type: response
   layer_id: api
   name: GET Proxied Upstream Request 200
-  description: Upstream response (2xx is cached); upstream error statuses and
-    bodies pass through.
+  description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   attributes:
-    description: Upstream response (2xx is cached); upstream error statuses and
-      bodies pass through.
+    description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   source_reference:
     provenance: manual
     locations:
@@ -140,11 +138,9 @@ api.response.post-proxied-upstream-request-200:
   type: response
   layer_id: api
   name: POST Proxied Upstream Request 200
-  description: Upstream response (2xx is cached); upstream error statuses and
-    bodies pass through.
+  description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   attributes:
-    description: Upstream response (2xx is cached); upstream error statuses and
-      bodies pass through.
+    description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   source_reference:
     provenance: manual
     locations:
@@ -1046,4 +1042,118 @@ api.response.post-admin-validate-config-429:
   metadata:
     created_at: 2026-11-24T17:55:54.540Z
     updated_at: 2026-11-24T17:55:54.540Z
+    version: 1
+api.response.patch-proxied-upstream-request-200:
+  id: c5e600aa-35b6-415e-87e3-850664019dcf
+  path: api.response.patch-proxied-upstream-request-200
+  spec_node_id: api.response
+  type: response
+  layer_id: api
+  name: PATCH Proxied Upstream Request 200
+  description: Upstream response, passed through and never cached.
+  attributes:
+    description: Upstream response, passed through and never cached.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.705Z
+    updated_at: 2026-12-14T20:16:51.705Z
+    version: 1
+api.response.patch-proxied-upstream-request-401:
+  id: 87d96f04-84b9-4e60-a989-0bffcab09720
+  path: api.response.patch-proxied-upstream-request-401
+  spec_node_id: api.response
+  type: response
+  layer_id: api
+  name: PATCH Proxied Upstream Request 401
+  description: Secure key required and missing or wrong.
+  attributes:
+    description: Secure key required and missing or wrong.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.705Z
+    updated_at: 2026-12-14T20:16:51.705Z
+    version: 1
+api.response.patch-proxied-upstream-request-404:
+  id: d2ad5e9f-bea3-40fb-ad17-564908017533
+  path: api.response.patch-proxied-upstream-request-404
+  spec_node_id: api.response
+  type: response
+  layer_id: api
+  name: PATCH Proxied Upstream Request 404
+  description: Domain key not in domain_mappings.
+  attributes:
+    description: Domain key not in domain_mappings.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.705Z
+    updated_at: 2026-12-14T20:16:51.705Z
+    version: 1
+api.response.patch-proxied-upstream-request-429:
+  id: 88d4649c-8e6e-4430-b877-c4d58deabff5
+  path: api.response.patch-proxied-upstream-request-429
+  spec_node_id: api.response
+  type: response
+  layer_id: api
+  name: PATCH Proxied Upstream Request 429
+  description: Upstream rate limit would need a delay over progressive_max_delay.
+  attributes:
+    description: Upstream rate limit would need a delay over progressive_max_delay.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.705Z
+    updated_at: 2026-12-14T20:16:51.705Z
+    version: 1
+api.response.patch-proxied-upstream-request-500:
+  id: fa0f81d5-57df-440f-b9a0-11dc32f6eefd
+  path: api.response.patch-proxied-upstream-request-500
+  spec_node_id: api.response
+  type: response
+  layer_id: api
+  name: PATCH Proxied Upstream Request 500
+  description: Unhandled error while processing the request. The traceback is logged, never sent to the client.
+  attributes:
+    description: Unhandled error while processing the request. The traceback is logged, never sent to the client.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.705Z
+    updated_at: 2026-12-14T20:16:51.705Z
+    version: 1
+api.response.patch-proxied-upstream-request-502:
+  id: 98ad1d0a-35c0-44c4-b648-1e0ef4dbc612
+  path: api.response.patch-proxied-upstream-request-502
+  spec_node_id: api.response
+  type: response
+  layer_id: api
+  name: PATCH Proxied Upstream Request 502
+  description: Upstream unreachable, or the mapping has no upstream.
+  attributes:
+    description: Upstream unreachable, or the mapping has no upstream.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.706Z
+    updated_at: 2026-12-14T20:16:51.706Z
     version: 1

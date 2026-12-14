@@ -5,9 +5,7 @@ product.persona.pipeline-builder:
   type: persona
   layer_id: product
   name: Pipeline Builder
-  description: A Python developer wiring reference APIs into an NLP or LLM
-    pipeline, comfortable with configuration files and HTTP clients, who reruns
-    the pipeline many times a day.
+  description: A Python developer wiring reference APIs into an NLP or LLM pipeline, comfortable with configuration files and HTTP clients, who reruns the pipeline many times a day.
   attributes:
     category: primary
     proficiency: intermediate

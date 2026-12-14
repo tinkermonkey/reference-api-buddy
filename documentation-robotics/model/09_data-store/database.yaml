@@ -5,9 +5,7 @@ data-store.database.api-buddy-cache-database:
   type: database
   layer_id: data-store
   name: API Buddy Cache Database
-  description: SQLite database at cache.database_path (api_buddy_cache.db from the
-    CLI default config) or a shared in-memory database, opened in WAL mode by a
-    five-connection pool.
+  description: SQLite database at cache.database_path (api_buddy_cache.db from the CLI default config) or a shared in-memory database, opened in WAL mode by a five-connection pool.
   attributes:
     engine: SQLite
     paradigm: RELATIONAL

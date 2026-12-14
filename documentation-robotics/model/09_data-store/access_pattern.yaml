@@ -159,13 +159,11 @@ data-store.accesspattern.upstream-metrics-aggregation:
   type: accesspattern
   layer_id: data-store
   name: Upstream Metrics Aggregation
-  description: "AGGREGATION on metrics: timestamp >= now - N hours [AND domain =
-    ?], grouped by status_code and hour."
+  description: "AGGREGATION on metrics: timestamp >= now - N hours [AND domain = ?], grouped by status_code and hour."
   attributes:
     patternType: AGGREGATION
     targetCollection: metrics
-    keyCondition: timestamp >= now - N hours [AND domain = ?], grouped by
-      status_code and hour
+    keyCondition: timestamp >= now - N hours [AND domain = ?], grouped by status_code and hour
     expectedFrequency: OCCASIONAL
   source_reference:
     provenance: extracted

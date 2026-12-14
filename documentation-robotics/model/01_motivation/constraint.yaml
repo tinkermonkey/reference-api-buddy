@@ -23,9 +23,7 @@ motivation.constraint.development-use-with-non-sensitive-data:
   type: constraint
   layer_id: motivation
   name: Development Use With Non-Sensitive Data
-  description: Intended for development against reference data that is not
-    sensitive and changes slowly; the local HTTP leg is unencrypted, so it is
-    not for highly sensitive upstreams or hostile local environments.
+  description: Intended for development against reference data that is not sensitive and changes slowly; the local HTTP leg is unencrypted, so it is not for highly sensitive upstreams or hostile local environments.
   attributes:
     constraintType: organizational
   source_reference:

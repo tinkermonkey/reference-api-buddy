@@ -5,8 +5,7 @@ motivation.goal.reduce-upstream-api-cost-and-load:
   type: goal
   layer_id: motivation
   name: Reduce Upstream API Cost And Load
-  description: Serve repeated requests for reference data locally so pipelines
-    make far fewer upstream calls.
+  description: Serve repeated requests for reference data locally so pipelines make far fewer upstream calls.
   attributes:
     priority: high
   metadata:
@@ -20,8 +19,7 @@ motivation.goal.stay-within-upstream-rate-limits:
   type: goal
   layer_id: motivation
   name: Stay Within Upstream Rate Limits
-  description: Keep the requests that do reach an upstream inside its published
-    per-second, per-minute and per-hour limits instead of being blocked.
+  description: Keep the requests that do reach an upstream inside its published per-second, per-minute and per-hour limits instead of being blocked.
   attributes:
     priority: high
   metadata:
@@ -35,10 +33,7 @@ motivation.goal.drop-in-without-custom-api-clients:
   type: goal
   layer_id: motivation
   name: Drop In Without Custom API Clients
-  description: Let an application use the proxy by pointing its existing API
-    client's base URL at it, either embedded as a Python module or run
-    standalone, with no separate HTTP proxy configuration and no disabled TLS
-    checks.
+  description: Let an application use the proxy by pointing its existing API client's base URL at it, either embedded as a Python module or run standalone, with no separate HTTP proxy configuration and no disabled TLS checks.
   attributes:
     priority: medium
   metadata:

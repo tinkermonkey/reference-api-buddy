@@ -5,8 +5,7 @@ motivation.value.cheaper-faster-pipeline-iteration:
   type: value
   layer_id: motivation
   name: Cheaper Faster Pipeline Iteration
-  description: Reruns are served from the local cache in milliseconds and cost
-    nothing upstream, so developers iterate faster and spend less on paid APIs.
+  description: Reruns are served from the local cache in milliseconds and cost nothing upstream, so developers iterate faster and spend less on paid APIs.
   attributes:
     valueType: operational
   metadata:

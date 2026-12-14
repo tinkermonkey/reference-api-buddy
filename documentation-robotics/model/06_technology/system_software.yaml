@@ -5,8 +5,7 @@ technology.systemsoftware.cpython-runtime:
   type: systemsoftware
   layer_id: technology
   name: CPython Runtime
-  description: Python 3.10+ interpreter and standard library; the package has no
-    third-party runtime dependencies.
+  description: Python 3.10+ interpreter and standard library; the package has no third-party runtime dependencies.
   attributes:
     softwareType: middleware
   source_reference:
@@ -24,8 +23,7 @@ technology.systemsoftware.python-http-server:
   type: systemsoftware
   layer_id: technology
   name: Python http.server
-  description: Standard-library ThreadingHTTPServer and BaseHTTPRequestHandler
-    that the proxy's server and handler extend.
+  description: Standard-library ThreadingHTTPServer and BaseHTTPRequestHandler that the proxy's server and handler extend.
   attributes:
     softwareType: middleware
   source_reference:
@@ -44,8 +42,7 @@ technology.systemsoftware.python-urllib:
   type: systemsoftware
   layer_id: technology
   name: Python urllib
-  description: Standard-library HTTP(S) client used for upstream calls, with
-    default certificate verification.
+  description: Standard-library HTTP(S) client used for upstream calls, with default certificate verification.
   attributes:
     softwareType: middleware
   source_reference:

@@ -783,7 +783,7 @@ monitor.get_upstream_stats()["by_domain"]</span></pre></div>
       <div class="panel">
         <div class="panel-head"><span class="eyebrow">Coalescing: one call for many callers</span></div>
         <div class="panel-body">
-          <p class="small">When a parallel step asks for the same uncached resource from several threads, the first thread fetches it and the others wait for its result. If the fetch fails, every waiter gets the error; if it takes longer than 60 seconds, the waiters get <code class="inline">504</code>. Only GET and POST are cached and coalesced; PUT and DELETE are forwarded each time.</p>
+          <p class="small">When a parallel step asks for the same uncached resource from several threads, the first thread fetches it and the others wait for its result. If the fetch fails, every waiter gets the error; if it takes longer than 60 seconds, the waiters get <code class="inline">504</code>. Only GET and POST are cached and coalesced; PUT, PATCH and DELETE are forwarded each time.</p>
         </div>
       </div>
     </div>

@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1797279501565-3xo1qbxe6",
+  "changesetName": "forward-patch-and-retry-schema-init-as-built",
+  "gitHead": "6ee5a48d8a45f1fe55922e01be81e69982793e42",
+  "since": "3337b59",
+  "layers": null,
+  "writtenAt": "2026-12-14T20:31:35.034Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.test-patch-forwarding-test-patch-is-never-cached",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestPatchForwarding.test_patch_is_never_cached",
+      "name": "TestPatchForwarding.test_patch_is_never_cached",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-patch-forwarding-test-patch-reaches-upstream-with-its-body",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestPatchForwarding.test_patch_reaches_upstream_with_its_body",
+      "name": "TestPatchForwarding.test_patch_reaches_upstream_with_its_body",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-patch-forwarding-test-patch-status-is-passed-through",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestPatchForwarding.test_patch_status_is_passed_through",
+      "name": "TestPatchForwarding.test_patch_status_is_passed_through",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-patch-forwarding-test-patch-without-a-body",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestPatchForwarding.test_patch_without_a_body",
+      "name": "TestPatchForwarding.test_patch_without_a_body",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-write-method-bodies-test-body-reaches-upstream",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestWriteMethodBodies.test_body_reaches_upstream",
+      "name": "TestWriteMethodBodies.test_body_reaches_upstream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-write-method-bodies-test-post-body-still-reaches-upstream-and-is-cached",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestWriteMethodBodies.test_post_body_still_reaches_upstream_and_is_cached",
+      "name": "TestWriteMethodBodies.test_post_body_still_reaches_upstream_and_is_cached",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling",
+      "file": "tests/unit_tests/test_database_manager_edge_cases.py",
+      "symbol": "TestDataMigrationEdgeCases.test_failed_statement_rolls_back_before_pooling",
+      "name": "TestDataMigrationEdgeCases.test_failed_statement_rolls_back_before_pooling",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists",
+      "file": "tests/unit_tests/test_database_manager_edge_cases.py",
+      "symbol": "TestDataMigrationEdgeCases.test_schema_initialization_raises_when_lock_persists",
+      "name": "TestDataMigrationEdgeCases.test_schema_initialization_raises_when_lock_persists",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table",
+      "file": "tests/unit_tests/test_database_manager_edge_cases.py",
+      "symbol": "TestDataMigrationEdgeCases.test_schema_initialization_retries_locked_table",
+      "name": "TestDataMigrationEdgeCases.test_schema_initialization_retries_locked_table",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-chunked-body-is-forwarded-with-a-content-length",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_chunked_body_is_forwarded_with_a_content_length",
+      "name": "TestUnreadableBodies.test_chunked_body_is_forwarded_with_a_content_length",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-invalid-chunk-size-is-a-bad-request",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_invalid_chunk_size_is_a_bad_request",
+      "name": "TestUnreadableBodies.test_invalid_chunk_size_is_a_bad_request",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-invalid-content-length-is-a-bad-request",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_invalid_content_length_is_a_bad_request",
+      "name": "TestUnreadableBodies.test_invalid_content_length_is_a_bad_request",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-transfer-encoding-is-not-copied-upstream",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_transfer_encoding_is_not_copied_upstream",
+      "name": "TestUnreadableBodies.test_transfer_encoding_is_not_copied_upstream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling",
+      "file": "tests/unit_tests/test_database_manager_edge_cases.py",
+      "symbol": "TestDataMigrationEdgeCases.test_any_failed_write_rolls_back_before_pooling",
+      "name": "TestDataMigrationEdgeCases.test_any_failed_write_rolls_back_before_pooling",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.clean-up-expired-entries::accesses::security.secureresource.cache-database-resource",
+    "application.applicationfunction.evict-least-recently-used-entries::accesses::security.secureresource.cache-database-resource",
+    "application.applicationfunction.report-cache-performance::accesses::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-backoff-and-jitter-test-retry-backoff-cap::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-backoff-and-jitter-test-retry-backoff-timing::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-compression-header-handling-test-header-updates-after-decompression::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-execute-query-with-zero-retries::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-with-existing-tables::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-deflate-handling-test-deflate-decompression-error::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-gzip-handling-test-gzip-decompression-error::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-connection-error-recovery::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-deflate-compression-handling::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-deflate-decompression-failure::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-deflate-decompression-success::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-domain-mapping-edge-cases::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-domain-not-mapped::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-forward-request-invalid-path::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-forward-request-network-error::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-forward-request-no-upstream::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-forward-request-unmapped-domain::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-gzip-compression-handling::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-gzip-decompression-failure::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-gzip-decompression-success::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-gzip-magic-number-detection::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-header-filtering::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-invalid-headers-processing::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-invalid-path-handling::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-large-request-body-handling::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-query-parameters-handling::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-query-parameters-in-url::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-root-path-handling::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-root-path-with-query::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-handler-edge-cases-test-timeout-scenarios::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-invalid-path-handling-test-invalid-path-error::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-network-error-handling-test-network-connection-error::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-request-header-filtering-test-problematic-header-filtering::tests::security.threat.proxy-key-forwarded-upstream",
+    "testing.testcasesketch.test-transaction-rollback-scenarios-test-execute-query-max-retries-exceeded::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-transaction-rollback-scenarios-test-execute-query-with-database-locked-retry::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-transaction-rollback-scenarios-test-execute-query-with-non-locked-error::tests::security.secureresource.cache-database-resource",
+    "testing.testcasesketch.test-upstream-configuration-errors-test-no-upstream-configured::tests::security.threat.proxy-key-forwarded-upstream"
+  ],
+  "suggestedDeletes": []
+}

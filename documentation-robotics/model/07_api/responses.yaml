@@ -185,3 +185,20 @@ api.responses.post-admin-validate-config-responses:
     created_at: 2026-11-24T17:55:54.540Z
     updated_at: 2026-11-24T17:55:54.540Z
     version: 1
+api.responses.patch-proxied-upstream-request-responses:
+  id: 8103b185-70c2-4866-99dd-4ca9c7dabbce
+  path: api.responses.patch-proxied-upstream-request-responses
+  spec_node_id: api.responses
+  type: responses
+  layer_id: api
+  name: PATCH Proxied Upstream Request responses
+  description: Responses of PATCH /{domainKey}/{path}.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-12-14T20:16:51.705Z
+    updated_at: 2026-12-14T20:16:51.705Z
+    version: 1

@@ -5,8 +5,7 @@ business.businessprocess.iterate-on-a-data-pipeline:
   type: businessprocess
   layer_id: business
   name: Iterate On A Data Pipeline
-  description: Repeatedly change, rerun and evaluate a pipeline that fetches
-    reference data from external APIs.
+  description: Repeatedly change, rerun and evaluate a pipeline that fetches reference data from external APIs.
   metadata:
     created_at: 2026-11-24T17:55:54.504Z
     updated_at: 2026-11-24T17:55:54.504Z

@@ -5,8 +5,7 @@ api.openapidocument.reference-api-buddy-http-api:
   type: openapidocument
   layer_id: api
   name: Reference API Buddy HTTP API
-  description: The proxy's HTTP surface as served by ProxyHTTPRequestHandler. Not
-    published as an OpenAPI file; modelled from the handler.
+  description: The proxy's HTTP surface as served by ProxyHTTPRequestHandler. Not published as an OpenAPI file; modelled from the handler.
   attributes:
     openapi: 3.0.3
     info: Reference API Buddy
