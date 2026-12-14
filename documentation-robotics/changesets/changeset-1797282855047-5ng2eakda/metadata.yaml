@@ -1,0 +1,15 @@
+id: changeset-1797282855047-5ng2eakda
+name: known-gaps-milestone-naming
+description: |-
+  Refer to the known-gaps milestone's GitHub counterpart by name, not by its number, as the naming rule asks.
+
+  **In scope:**
+  - the description of `product.milestone.known-functional-gaps-closed`
+
+  **Done when:** its description names no GitHub milestone number.
+created: 2026-12-14T21:14:15.103Z
+status: committed
+baseSnapshot: v2:sha256:af21f2a9194a7b57381bc2f089d15c2abce75aa84b1789e8a15484cc67636fbb
+origin:
+  kind: plan
+purpose: plan

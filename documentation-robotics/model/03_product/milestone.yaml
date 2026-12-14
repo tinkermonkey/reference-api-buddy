@@ -42,7 +42,7 @@ product.milestone.known-functional-gaps-closed:
   type: milestone
   layer_id: product
   name: Known Functional Gaps Closed
-  description: The proxy has no known functional gap left, so it can go into maintenance only mode. Mirrors the House milestone of the same name and GitHub milestone 2.
+  description: The proxy has no known functional gap left, so it can go into maintenance only mode. Mirrors the House and GitHub milestones of the same name.
   attributes:
     status: completed
     documentation: "Reached 2026-12-14. Criteria: PATCH handled like PUT and DELETE (forwarded, never cached), with tests (#29), along with PUT and DELETE bodies forwarded (#37) and concurrent schema initialization no longer failing on a locked table (#36), all in PR #38; the fix released to PyPI as 0.6.0 (#31, PR #39)."
