@@ -5,10 +5,10 @@ application.applicationinterface.proxy-http-endpoint:
   type: applicationinterface
   layer_id: application
   name: Proxy HTTP Endpoint
-  description: Plain-HTTP listener (default 127.0.0.1:8080) that accepts
-    /<domain_key>/<path> requests and forwards them to the mapped upstream.
+  description: Plain-HTTP listener (default 127.0.0.1:8080) that accepts /<domain_key>/<path> requests and forwards them to the mapped upstream.
   attributes:
     protocol: HTTP
+    interfaceType: api
   source_reference:
     provenance: extracted
     locations:
@@ -28,6 +28,7 @@ application.applicationinterface.admin-http-endpoint:
   description: The /admin/* paths on the same listener, returning JSON.
   attributes:
     protocol: HTTP
+    interfaceType: api
   source_reference:
     provenance: extracted
     locations:
