@@ -4,6 +4,7 @@ Covers GitHub issue #29 (PATCH was answered 501) and the bodies of PUT and DELET
 which were dropped before forwarding.
 """
 
+import http.client
 import socket
 import sys
 import tempfile
@@ -148,4 +149,45 @@ class TestWriteMethodBodies:
 
         assert first == (200, b'POST /search #1 {"q": "x"}')
         assert second == first
+        assert len(EchoUpstreamHandler.received) == 1
+
+
+def _raw_request(proxy_base, method, path, headers, body=b""):
+    """Send a request with exactly these headers (no Content-Length added); return (status, body)."""
+    host, port = proxy_base.split("//")[1].split("/")[0].split(":")
+    conn = http.client.HTTPConnection(host, int(port), timeout=10)
+    try:
+        conn.putrequest(method, f"/up{path}", skip_accept_encoding=True)
+        for name, value in headers.items():
+            conn.putheader(name, value)
+        conn.endheaders(body or None)
+        resp = conn.getresponse()
+        return resp.status, resp.read()
+    finally:
+        conn.close()
+
+
+class TestUnreadableBodies:
+    @pytest.mark.parametrize("length", ["abc", "-1"])
+    def test_invalid_content_length_is_a_bad_request(self, proxy_base, length):
+        status, reply = _raw_request(proxy_base, "PATCH", "/items/7", {"Content-Length": length})
+
+        assert status == 400
+        assert b"invalid Content-Length" in reply
+        assert b"Traceback" not in reply
+        assert EchoUpstreamHandler.received == []
+
+    def test_chunked_body_needs_a_content_length(self, proxy_base):
+        chunked = b"3\r\nabc\r\n0\r\n\r\n"
+        status, reply = _raw_request(
+            proxy_base, "PUT", "/items/7", {"Transfer-Encoding": "chunked", "Content-Type": "text/plain"}, chunked
+        )
+
+        assert status == 411
+        assert EchoUpstreamHandler.received == []
+
+    def test_transfer_encoding_is_not_copied_upstream(self, proxy_base):
+        status, _ = _raw_request(proxy_base, "GET", "/items/7", {"Transfer-Encoding": "identity"})
+
+        assert status == 200
         assert len(EchoUpstreamHandler.received) == 1

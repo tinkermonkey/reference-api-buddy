@@ -475,6 +475,18 @@ class TestDataMigrationEdgeCases:
         assert conn.rollback.call_count == 2
         db.close()
 
+    def test_any_failed_write_rolls_back_before_pooling(self, tmp_path):
+        """A write that fails with an error other than a lock leaves no open transaction behind."""
+        db = DatabaseManager(str(tmp_path / "rollback.db"))
+        db.execute_update("CREATE TABLE t (id INTEGER PRIMARY KEY)")
+        db.execute_update("INSERT INTO t (id) VALUES (1)")
+
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute_update("INSERT INTO t (id) VALUES (1)")
+
+        assert not any(conn.in_transaction for conn in db._pool)
+        db.close()
+
     def test_execute_query_with_zero_retries(self):
         """Test execute_query with zero retries reaches fallback return."""
         db = DatabaseManager(":memory:")

@@ -21,11 +21,29 @@ from reference_api_buddy.security.manager import PROXY_KEY_HEADER
 from reference_api_buddy.utils.logger import get_logger
 
 # Request headers never copied to the upstream request: hop-by-hop framing, and the proxy's own key.
-_UPSTREAM_EXCLUDED_HEADERS = {"host", "connection", "content-length", PROXY_KEY_HEADER.lower()}
+# Transfer-Encoding is dropped because the proxy reads the whole body and forwards it with a
+# Content-Length.
+_UPSTREAM_EXCLUDED_HEADERS = {
+    "host",
+    "connection",
+    "content-length",
+    "transfer-encoding",
+    PROXY_KEY_HEADER.lower(),
+}
 
 # Methods whose request body is read and forwarded upstream. Only POST's body is part of a
 # cache key; PUT, PATCH and DELETE are never cached.
 _BODY_METHODS = ("POST", "PUT", "PATCH", "DELETE")
+
+
+class _RequestBodyError(Exception):
+    """A request body the proxy can't read, with the status and message to answer it with."""
+
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
 
 # What the proxy key is replaced with in the access log.
 _REDACTED = "[REDACTED]"
@@ -383,7 +401,16 @@ class RequestProcessingMixin:
         """Read the request body of a method that carries one; None for the others."""
         if method not in _BODY_METHODS:
             return None
-        return self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
+            raise _RequestBodyError(411, "Length Required: send the request body with a Content-Length")
+        raw_length = self.headers.get("Content-Length", "0")
+        try:
+            length = int(raw_length)
+        except ValueError:
+            raise _RequestBodyError(400, f"Bad Request: invalid Content-Length {raw_length!r}") from None
+        if length < 0:
+            raise _RequestBodyError(400, f"Bad Request: invalid Content-Length {raw_length!r}")
+        return self.rfile.read(length)
 
     def _handle_request(self, method: str):
         try:
@@ -586,12 +613,17 @@ class RequestProcessingMixin:
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(response_data)
+        except _RequestBodyError as e:
+            self.logger.warning(f"Rejected {method} request body: {e.message}")
+            self.send_response(e.status)
+            self.end_headers()
+            self.wfile.write(f"{e.message}\n".encode())
         except Exception as e:
-            self.logger.error(f"Exception while handling request: {e}")
+            # The traceback goes to the log, never to the client.
+            self.logger.error(f"Exception while handling request: {e}\n{traceback.format_exc()}")
             self.send_response(500)
             self.end_headers()
-            tb = traceback.format_exc()
-            self.wfile.write(f"Internal Server Error\n{tb}".encode())
+            self.wfile.write(b"Internal Server Error\n")
 
     # Admin endpoint methods
     def _is_admin_path(self, path: str) -> bool:

@@ -135,7 +135,8 @@ class DatabaseManager:
 
         Retries "database is locked" (SQLITE_BUSY past busy_timeout) and "database table is
         locked" (SQLITE_LOCKED, a shared-cache table lock) with exponential backoff and jitter.
-        Other errors, and a lock error on the last attempt, are raised. With no attempts
+        Other errors, and a lock error on the last attempt, are raised; any failure rolls back
+        its open transaction first. With no attempts
         (retries=0) it returns default.
         """
         for attempt in range(retries):
@@ -145,10 +146,11 @@ class DatabaseManager:
                 if commit:
                     conn.commit()
                 return result
-            except sqlite3.OperationalError as e:
+            except Exception as e:
+                # Never return a connection to the pool with a failed transaction still open.
                 if conn.in_transaction:
                     conn.rollback()
-                if "locked" in str(e).lower() and attempt < retries - 1:
+                if isinstance(e, sqlite3.OperationalError) and "locked" in str(e).lower() and attempt < retries - 1:
                     # Exponential backoff with jitter to avoid thundering herd
                     backoff = delay * (2**attempt) + random.uniform(0, 0.1)
                     time.sleep(min(backoff, 1.0))  # Cap at 1 second
