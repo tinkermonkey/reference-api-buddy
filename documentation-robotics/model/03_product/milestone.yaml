@@ -35,3 +35,30 @@ product.milestone.release-0-5-3:
     created_at: 2026-11-25T23:29:52.586Z
     updated_at: 2026-11-25T23:29:52.586Z
     version: 1
+product.milestone.known-functional-gaps-closed:
+  id: 8e9a8844-2f4b-44b6-b53c-05f6fd6f5e22
+  path: product.milestone.known-functional-gaps-closed
+  spec_node_id: product.milestone
+  type: milestone
+  layer_id: product
+  name: Known Functional Gaps Closed
+  description: The proxy has no known functional gap left, so it can go into maintenance only mode. Mirrors the House milestone of the same name and GitHub milestone 2.
+  attributes:
+    status: active
+    documentation: "Criteria: PATCH forwarded upstream like PUT and DELETE, with tests (#29); PUT and DELETE bodies forwarded (#37); concurrent schema initialization no longer fails on a locked table (#36); all met in PR #38. Released to PyPI as 0.6.0 (#31)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: CHANGELOG.md
+  accepted_gaps:
+    - direction: outgoing
+      predicate: precedes
+      other_spec_node_id: product.milestone
+      reason: "No later milestone is planned: after it the package goes into maintenance only mode."
+      decided_by: agent
+      decided_at: 2026-12-14T20:38:09.683Z
+      changeset: changeset-1797280672008-aytxann8k
+  metadata:
+    created_at: 2026-12-14T20:37:56.716Z
+    updated_at: 2026-12-14T20:37:56.716Z
+    version: 1

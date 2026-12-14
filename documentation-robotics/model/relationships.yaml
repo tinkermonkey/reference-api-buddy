@@ -3445,6 +3445,11 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.path-based-domain-mapping
+  target: product.milestone.known-functional-gaps-closed
+  predicate: scheduled-for
+  layer: product
+  category: structural
+- source: product.feature.path-based-domain-mapping
   target: product.milestone.release-0-5-2
   predicate: scheduled-for
   layer: product
@@ -3509,6 +3514,11 @@
   predicate: satisfies
   layer: product
   targetLayer: motivation
+  category: structural
+- source: product.feature.persistent-sqlite-cache
+  target: product.milestone.known-functional-gaps-closed
+  predicate: scheduled-for
+  layer: product
   category: structural
 - source: product.feature.persistent-sqlite-cache
   target: product.milestone.release-0-5-2
@@ -3587,6 +3597,11 @@
   predicate: precedes
   layer: product
   category: structural
+- source: product.milestone.release-0-5-3
+  target: product.milestone.known-functional-gaps-closed
+  predicate: precedes
+  layer: product
+  category: structural
 - source: product.persona.pipeline-builder
   target: business.businessrole.pipeline-developer-role
   predicate: references
@@ -3598,6 +3613,11 @@
   predicate: references
   layer: product
   targetLayer: motivation
+  category: structural
+- source: product.softwarecapability.configurable-domain-routing
+  target: product.milestone.known-functional-gaps-closed
+  predicate: scheduled-for
+  layer: product
   category: structural
 - source: product.softwarecapability.configurable-domain-routing
   target: product.milestone.release-0-5-2

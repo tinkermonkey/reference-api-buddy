@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-14
+
 ### Added
 - **PATCH is forwarded upstream** with its body, never cached, as PUT and DELETE are. It was answered 501. (#29)
 
