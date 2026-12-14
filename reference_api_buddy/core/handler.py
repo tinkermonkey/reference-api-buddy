@@ -21,8 +21,8 @@ from reference_api_buddy.security.manager import PROXY_KEY_HEADER
 from reference_api_buddy.utils.logger import get_logger
 
 # Request headers never copied to the upstream request: hop-by-hop framing, and the proxy's own key.
-# Transfer-Encoding is dropped because the proxy reads the whole body and forwards it with a
-# Content-Length.
+# Transfer-Encoding is dropped because the proxy reads the whole body (decoding a chunked one)
+# and forwards it with a Content-Length.
 _UPSTREAM_EXCLUDED_HEADERS = {
     "host",
     "connection",
@@ -34,6 +34,10 @@ _UPSTREAM_EXCLUDED_HEADERS = {
 # Methods whose request body is read and forwarded upstream. Only POST's body is part of a
 # cache key; PUT, PATCH and DELETE are never cached.
 _BODY_METHODS = ("POST", "PUT", "PATCH", "DELETE")
+
+
+# The longest chunk-size or trailer line read from a chunked request body.
+_MAX_CHUNK_LINE = 65537
 
 
 class _RequestBodyError(Exception):
@@ -402,7 +406,7 @@ class RequestProcessingMixin:
         if method not in _BODY_METHODS:
             return None
         if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
-            raise _RequestBodyError(411, "Length Required: send the request body with a Content-Length")
+            return self._read_chunked_body()
         raw_length = self.headers.get("Content-Length", "0")
         try:
             length = int(raw_length)
@@ -411,6 +415,27 @@ class RequestProcessingMixin:
         if length < 0:
             raise _RequestBodyError(400, f"Bad Request: invalid Content-Length {raw_length!r}")
         return self.rfile.read(length)
+
+    def _read_chunked_body(self) -> bytes:
+        """Decode a chunked request body (RFC 9112 section 7.1), dropping any trailer fields."""
+        chunks = []
+        while True:
+            size_line = self.rfile.readline(_MAX_CHUNK_LINE)
+            try:
+                size = int(size_line.split(b";", 1)[0].strip(), 16)
+            except ValueError:
+                raise _RequestBodyError(400, "Bad Request: invalid chunk size") from None
+            if size < 0:
+                raise _RequestBodyError(400, "Bad Request: invalid chunk size")
+            if size == 0:
+                while self.rfile.readline(_MAX_CHUNK_LINE) not in (b"\r\n", b"\n", b""):
+                    pass
+                return b"".join(chunks)
+            chunk = self.rfile.read(size)
+            if len(chunk) < size:
+                raise _RequestBodyError(400, "Bad Request: chunked body ended early")
+            chunks.append(chunk)
+            self.rfile.readline(_MAX_CHUNK_LINE)
 
     def _handle_request(self, method: str):
         try:

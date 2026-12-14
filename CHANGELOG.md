@@ -18,9 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on `:memory:` share one shared-cache database, where a table lock held by another connection fails at once
   instead of waiting. Schema creation now retries locked tables and databases with backoff, as other statements
   do, and a statement that fails for any reason is rolled back before its connection returns to the pool. (#36)
-- **A write body the proxy can't read is refused instead of forwarded empty.** An invalid Content-Length gets 400;
-  a chunked body gets 411 Length Required, where the upstream used to wait for chunks that never came and the
-  client got a 502. `Transfer-Encoding` is no longer copied upstream.
+- **A chunked request body is forwarded.** The proxy read it as empty and copied `Transfer-Encoding: chunked`
+  upstream, where the upstream waited for chunks that never came and the client got a 502. It now decodes the
+  body and forwards it with a Content-Length. An invalid Content-Length or chunk size gets 400 instead of a 500.
 - **A 500 no longer sends the Python traceback to the client.** It goes to the log.
 - `api-buddy --version` reports the package version instead of 0.1.0, and its help no longer points at a missing
   `example_ttl_config.json`; it links the field guide instead.

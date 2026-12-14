@@ -177,13 +177,21 @@ class TestUnreadableBodies:
         assert b"Traceback" not in reply
         assert EchoUpstreamHandler.received == []
 
-    def test_chunked_body_needs_a_content_length(self, proxy_base):
-        chunked = b"3\r\nabc\r\n0\r\n\r\n"
+    def test_chunked_body_is_forwarded_with_a_content_length(self, proxy_base):
+        chunked = b"3;ext=1\r\nabc\r\n4\r\ndefg\r\n0\r\nX-Trailer: t\r\n\r\n"
         status, reply = _raw_request(
             proxy_base, "PUT", "/items/7", {"Transfer-Encoding": "chunked", "Content-Type": "text/plain"}, chunked
         )
 
-        assert status == 411
+        assert status == 200
+        assert reply == b"PUT /items/7 #1 abcdefg"
+        assert EchoUpstreamHandler.received == [("PUT", "/items/7", b"abcdefg", "text/plain")]
+
+    def test_invalid_chunk_size_is_a_bad_request(self, proxy_base):
+        status, reply = _raw_request(proxy_base, "PATCH", "/items/7", {"Transfer-Encoding": "chunked"}, b"zz\r\n\r\n")
+
+        assert status == 400
+        assert b"invalid chunk size" in reply
         assert EchoUpstreamHandler.received == []
 
     def test_transfer_encoding_is_not_copied_upstream(self, proxy_base):
