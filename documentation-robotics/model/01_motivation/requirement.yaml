@@ -5,7 +5,7 @@ motivation.requirement.cache-get-and-post-by-request-signature:
   type: requirement
   layer_id: motivation
   name: Cache GET And POST By Request Signature
-  description: GET responses are cached by method plus normalized URL (lower-cased scheme and host, sorted query, trailing slash ignored); POST responses also key on the request body, JSON bodies normalized with sorted keys and other bodies hashed. PUT and DELETE are forwarded without caching. (PATCH has no handler, so http.server answers 501.)
+  description: GET responses are cached by method plus normalized URL (lower-cased scheme and host, sorted query, trailing slash ignored); POST responses also key on the request body, JSON bodies normalized with sorted keys and other bodies hashed. PUT, PATCH and DELETE are forwarded with their bodies and never cached.
   attributes:
     requirementType: functional
     priority: critical

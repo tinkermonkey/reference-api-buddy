@@ -5,7 +5,7 @@ application.applicationfunction.forward-upstream-request:
   type: applicationfunction
   layer_id: application
   name: Forward Upstream Request
-  description: Map /<domain_key>/<path>?query to the upstream URL, copy headers except Host, Connection, Content-Length, X-API-Buddy-Key and a Bearer proxy key, send with urllib (60 s timeout), pass HTTP errors through, map network errors to 502, and record upstream metrics.
+  description: Map /<domain_key>/<path>?query to the upstream URL, copy headers except Host, Connection, Content-Length, X-API-Buddy-Key and a Bearer proxy key, send the request body of a POST, PUT, PATCH or DELETE, send with urllib (60 s timeout), pass HTTP errors through, map network errors to 502, and record upstream metrics.
   source_reference:
     provenance: extracted
     locations:
@@ -498,12 +498,16 @@ application.applicationfunction.execute-sql-with-retry:
   type: applicationfunction
   layer_id: application
   name: Execute SQL With Retry
-  description: Run a statement on a pooled connection, retrying 'database is locked' errors with exponential backoff and jitter.
+  description: Run a statement on a pooled connection, retrying 'database is locked' and 'database table is locked' errors with exponential backoff and jitter. A statement that fails for any reason has its open transaction rolled back before the connection returns to the pool.
   source_reference:
     provenance: extracted
     locations:
       - file: reference_api_buddy/database/manager.py
         symbol: DatabaseManager.execute_update
+      - file: reference_api_buddy/database/manager.py
+        symbol: DatabaseManager._run_with_lock_retry
+      - file: reference_api_buddy/database/manager.py
+        symbol: DatabaseManager.execute_query
   metadata:
     created_at: 2026-11-24T17:55:54.515Z
     updated_at: 2026-11-24T17:55:54.515Z
@@ -515,7 +519,7 @@ application.applicationfunction.initialize-schema:
   type: applicationfunction
   layer_id: application
   name: Initialize Schema
-  description: Create the cache_entries, metrics and config_history tables and their indexes.
+  description: "Create the cache_entries, metrics and config_history tables and their indexes, retrying a locked table or database with backoff: managers opened on :memory: share one shared-cache database, where another connection's table lock fails at once instead of waiting for busy_timeout."
   source_reference:
     provenance: extracted
     locations:

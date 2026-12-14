@@ -251,3 +251,28 @@ api.operation.post-admin-validate-config:
     created_at: 2026-11-24T17:55:54.540Z
     updated_at: 2026-11-24T17:55:54.540Z
     version: 1
+api.operation.patch-proxied-upstream-request:
+  id: 51e64885-7768-4625-97b1-3b8461bce93d
+  path: api.operation.patch-proxied-upstream-request
+  spec_node_id: api.operation
+  type: operation
+  layer_id: api
+  name: PATCH Proxied Upstream Request
+  description: Proxied Upstream Request
+  attributes:
+    operationId: patch_proxied_upstream_request
+    summary: Proxied Upstream Request
+    tags: proxy
+    http_method: PATCH
+    http_path: /{domainKey}/{path}
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+      - file: reference_api_buddy/core/handler.py
+        symbol: ProxyHTTPRequestHandler.do_PATCH
+  metadata:
+    created_at: 2026-12-14T20:16:51.704Z
+    updated_at: 2026-12-14T20:16:51.704Z
+    version: 1

@@ -24,7 +24,7 @@ application.applicationcomponent.proxy-http-request-handler:
   type: applicationcomponent
   layer_id: application
   name: Proxy HTTP Request Handler
-  description: http.server request handler (with RequestProcessingMixin) that runs the request pipeline for GET, POST, PUT and DELETE, serves the admin endpoints, and writes its access log with the proxy key redacted.
+  description: http.server request handler (with RequestProcessingMixin) that runs the request pipeline for GET, POST, PUT, PATCH and DELETE, serves the admin endpoints, and writes its access log with the proxy key redacted.
   attributes:
     type: internal
   source_reference:
@@ -100,7 +100,7 @@ application.applicationcomponent.database-manager:
   type: applicationcomponent
   layer_id: application
   name: Database Manager
-  description: SQLite access with a pool of five connections (WAL, busy_timeout 5 s), schema creation, locked-database retries with backoff, and upstream metrics storage and aggregation.
+  description: SQLite access with a pool of five connections (WAL, busy_timeout 5 s), schema creation, locked-database and locked-table retries with backoff, and upstream metrics storage and aggregation.
   attributes:
     type: internal
   source_reference:

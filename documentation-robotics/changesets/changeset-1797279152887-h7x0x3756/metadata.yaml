@@ -1,17 +1,18 @@
 id: changeset-1797279152887-h7x0x3756
 name: forward-patch-and-retry-schema-init
 description: |-
-  Close the proxy's known functional gaps: forward PATCH upstream without caching, as PUT and DELETE are (#29), and forward the request body of PUT, PATCH and DELETE, which only POST sent until now. Schema initialization retries a locked table as other statements do, so several database managers sharing the in-memory database can start at once (#36).
+  Close the proxy's known functional gaps: forward PATCH upstream without caching, as PUT and DELETE are (#29), and forward the request body of PUT, PATCH and DELETE, which only POST sent until now (#37). Request bodies are read whole (a chunked one decoded) and forwarded with a Content-Length; an unreadable one gets 400. Schema initialization retries a locked table as other statements do, so several database managers sharing the in-memory database can start at once (#36), and any failed statement rolls back before its connection returns to the pool.
 
   **In scope:**
   - `api.operation.patch-proxied-upstream-request` with its responses, under `api.pathitem.proxied-upstream-path`
-  - `api.requestbody.proxied-write-body` for PUT, PATCH and DELETE
+  - `api.requestbody.proxied-write-body` for PUT, PATCH and DELETE; `api.requestbody.proxied-post-body` read the same way
   - `motivation.requirement.cache-get-and-post-by-request-signature`, `application.applicationcomponent.proxy-http-request-handler`, `application.applicationfunction.forward-upstream-request`, `application.applicationprocess.proxy-request-pipeline`: descriptions say PATCH is forwarded and bodies are sent
   - `application.applicationfunction.initialize-schema` retries a locked table through `application.applicationfunction.execute-sql-with-retry`
 
-  **Done when:** a PATCH through the proxy reaches the upstream with its body and is never cached; PUT and DELETE bodies reach it too; `test_concurrent_schema_initialization` cannot fail on a locked table; the model says so.
+  **Done when:** a PATCH through the proxy reaches the upstream with its body and is never cached; PUT and DELETE bodies reach it too, chunked or not; `test_concurrent_schema_initialization` cannot fail on a locked table; the model says so.
 created: 2026-12-14T20:12:32.893Z
-status: staged
+modified: 2026-12-14T20:32:04.730Z
+status: committed
 baseSnapshot: v2:sha256:b2f727ab7adbf36a26ca9e9c509f3136c65eb4db65e642442dc4912c9148f264
 origin:
   kind: plan

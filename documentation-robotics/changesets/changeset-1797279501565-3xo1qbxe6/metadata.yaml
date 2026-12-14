@@ -2,7 +2,8 @@ id: changeset-1797279501565-3xo1qbxe6
 name: forward-patch-and-retry-schema-init-as-built
 description: As-built record of the forward-patch-and-retry-schema-init build (commit 9ae7892), to verify the plan.
 created: 2026-12-14T20:18:21.576Z
-status: staged
+modified: 2026-12-14T20:32:04.744Z
+status: recorded
 baseSnapshot: v2:sha256:b2f727ab7adbf36a26ca9e9c509f3136c65eb4db65e642442dc4912c9148f264
 origin:
   kind: extract

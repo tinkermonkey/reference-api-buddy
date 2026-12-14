@@ -2,10 +2,10 @@
   "version": 1,
   "changesetId": "changeset-1797279501565-3xo1qbxe6",
   "changesetName": "forward-patch-and-retry-schema-init-as-built",
-  "gitHead": "9ae7892658954ade9293414a05904fe9a9e30ad5",
+  "gitHead": "6ee5a48d8a45f1fe55922e01be81e69982793e42",
   "since": "3337b59",
   "layers": null,
-  "writtenAt": "2026-12-14T20:21:04.829Z",
+  "writtenAt": "2026-12-14T20:31:35.034Z",
   "staged": [
     {
       "id": "testing.testcasesketch.test-patch-forwarding-test-patch-is-never-cached",
@@ -87,6 +87,51 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-chunked-body-is-forwarded-with-a-content-length",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_chunked_body_is_forwarded_with_a_content_length",
+      "name": "TestUnreadableBodies.test_chunked_body_is_forwarded_with_a_content_length",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-invalid-chunk-size-is-a-bad-request",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_invalid_chunk_size_is_a_bad_request",
+      "name": "TestUnreadableBodies.test_invalid_chunk_size_is_a_bad_request",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-invalid-content-length-is-a-bad-request",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_invalid_content_length_is_a_bad_request",
+      "name": "TestUnreadableBodies.test_invalid_content_length_is_a_bad_request",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-unreadable-bodies-test-transfer-encoding-is-not-copied-upstream",
+      "file": "tests/integration_tests/test_write_methods.py",
+      "symbol": "TestUnreadableBodies.test_transfer_encoding_is_not_copied_upstream",
+      "name": "TestUnreadableBodies.test_transfer_encoding_is_not_copied_upstream",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling",
+      "file": "tests/unit_tests/test_database_manager_edge_cases.py",
+      "symbol": "TestDataMigrationEdgeCases.test_any_failed_write_rolls_back_before_pooling",
+      "name": "TestDataMigrationEdgeCases.test_any_failed_write_rolls_back_before_pooling",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -98,7 +143,7 @@
     "testing.testcasesketch.test-backoff-and-jitter-test-retry-backoff-cap::tests::security.secureresource.cache-database-resource",
     "testing.testcasesketch.test-backoff-and-jitter-test-retry-backoff-timing::tests::security.secureresource.cache-database-resource",
     "testing.testcasesketch.test-compression-header-handling-test-header-updates-after-decompression::tests::security.threat.proxy-key-forwarded-upstream",
-    "testing.testcasesketch.test-data-migration-edge-cases-test-concurrent-schema-initialization::tests::application.applicationfunction.execute-sql-with-retry",
+    "testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling::tests::security.secureresource.cache-database-resource",
     "testing.testcasesketch.test-data-migration-edge-cases-test-execute-query-with-zero-retries::tests::security.secureresource.cache-database-resource",
     "testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling::tests::security.secureresource.cache-database-resource",
     "testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists::tests::security.secureresource.cache-database-resource",

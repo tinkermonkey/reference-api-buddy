@@ -108,6 +108,11 @@
   targetLayer: application
   category: structural
 - source: api.operation.delete-proxied-upstream-request
+  target: api.requestbody.proxied-write-body
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.operation.delete-proxied-upstream-request
   target: api.responses.delete-proxied-upstream-request-responses
   predicate: composes
   layer: api
@@ -513,6 +518,67 @@
   predicate: uses
   layer: api
   category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: api.requestbody.proxied-write-body
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: api.responses.patch-proxied-upstream-request-responses
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: product.feature.path-based-domain-mapping
+  predicate: exposes
+  layer: api
+  targetLayer: product
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: application.applicationfunction.forward-upstream-request
+  predicate: realizes
+  layer: api
+  targetLayer: application
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: application.applicationservice.cached-reference-proxying
+  predicate: references
+  layer: api
+  targetLayer: application
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: security.secureresource.proxy-endpoint-resource
+  predicate: references
+  layer: api
+  targetLayer: security
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: motivation.requirement.distinguish-upstream-errors-from-outages
+  predicate: satisfies
+  layer: api
+  targetLayer: motivation
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: motivation.requirement.per-domain-rate-limiting
+  predicate: satisfies
+  layer: api
+  targetLayer: motivation
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: api.securityscheme.api-buddy-bearer-token
+  predicate: uses
+  layer: api
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: api.securityscheme.api-buddy-key-header
+  predicate: uses
+  layer: api
+  category: structural
+- source: api.operation.patch-proxied-upstream-request
+  target: api.securityscheme.api-buddy-key-query
+  predicate: uses
+  layer: api
+  category: structural
 - source: api.operation.post-admin-validate-config
   target: api.requestbody.validate-config-body
   predicate: composes
@@ -637,6 +703,11 @@
   layer: api
   category: structural
 - source: api.operation.put-proxied-upstream-request
+  target: api.requestbody.proxied-write-body
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.operation.put-proxied-upstream-request
   target: api.responses.put-proxied-upstream-request-responses
   predicate: composes
   layer: api
@@ -739,6 +810,11 @@
   category: structural
 - source: api.pathitem.proxied-upstream-path
   target: api.operation.get-proxied-upstream-request
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.pathitem.proxied-upstream-path
+  target: api.operation.patch-proxied-upstream-request
   predicate: composes
   layer: api
   category: structural
@@ -889,6 +965,11 @@
   layer: api
   category: structural
 - source: api.ratelimit.upstream-domain-rate-limit
+  target: api.operation.patch-proxied-upstream-request
+  predicate: governs
+  layer: api
+  category: structural
+- source: api.ratelimit.upstream-domain-rate-limit
   target: api.operation.post-proxied-upstream-request
   predicate: governs
   layer: api
@@ -925,6 +1006,11 @@
   category: structural
 - source: api.ratelimit.upstream-domain-rate-limit
   target: api.response.get-proxied-upstream-request-429
+  predicate: triggers
+  layer: api
+  category: structural
+- source: api.ratelimit.upstream-domain-rate-limit
+  target: api.response.patch-proxied-upstream-request-429
   predicate: triggers
   layer: api
   category: structural
@@ -1125,6 +1211,36 @@
   category: structural
 - source: api.responses.get-proxied-upstream-request-responses
   target: api.response.get-proxied-upstream-request-504
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.responses.patch-proxied-upstream-request-responses
+  target: api.response.patch-proxied-upstream-request-200
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.responses.patch-proxied-upstream-request-responses
+  target: api.response.patch-proxied-upstream-request-401
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.responses.patch-proxied-upstream-request-responses
+  target: api.response.patch-proxied-upstream-request-404
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.responses.patch-proxied-upstream-request-responses
+  target: api.response.patch-proxied-upstream-request-429
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.responses.patch-proxied-upstream-request-responses
+  target: api.response.patch-proxied-upstream-request-500
+  predicate: composes
+  layer: api
+  category: structural
+- source: api.responses.patch-proxied-upstream-request-responses
+  target: api.response.patch-proxied-upstream-request-502
   predicate: composes
   layer: api
   category: structural
@@ -2032,6 +2148,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-store
+  category: structural
+- source: application.applicationfunction.initialize-schema
+  target: application.applicationfunction.execute-sql-with-retry
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.join-or-own-in-flight-request
   target: application.dataobject.in-flight-request
@@ -5010,8 +5131,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling
+  target: application.applicationcomponent.database-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-any-failed-write-rolls-back-before-pooling
+  target: application.applicationfunction.execute-sql-with-retry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-data-migration-edge-cases-test-concurrent-schema-initialization
   target: application.applicationcomponent.database-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-concurrent-schema-initialization
+  target: application.applicationfunction.execute-sql-with-retry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-concurrent-schema-initialization
+  target: application.applicationfunction.initialize-schema
   predicate: tests
   layer: testing
   targetLayer: application
@@ -5030,6 +5175,48 @@
   category: structural
 - source: testing.testcasesketch.test-data-migration-edge-cases-test-execute-update-with-zero-retries
   target: application.applicationfunction.execute-sql-with-retry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling
+  target: application.applicationcomponent.database-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-failed-statement-rolls-back-before-pooling
+  target: application.applicationfunction.execute-sql-with-retry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists
+  target: application.applicationcomponent.database-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-raises-when-lock-persists
+  target: application.applicationfunction.initialize-schema
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table
+  target: application.applicationcomponent.database-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table
+  target: application.applicationfunction.execute-sql-with-retry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-data-migration-edge-cases-test-schema-initialization-retries-locked-table
+  target: application.applicationfunction.initialize-schema
   predicate: tests
   layer: testing
   targetLayer: application
@@ -6372,6 +6559,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-patch-forwarding-test-patch-is-never-cached
+  target: motivation.requirement.cache-get-and-post-by-request-signature
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.test-patch-forwarding-test-patch-is-never-cached
+  target: application.applicationprocess.proxy-request-pipeline
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-patch-forwarding-test-patch-reaches-upstream-with-its-body
+  target: motivation.requirement.cache-get-and-post-by-request-signature
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.test-patch-forwarding-test-patch-reaches-upstream-with-its-body
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-patch-forwarding-test-patch-status-is-passed-through
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-patch-forwarding-test-patch-without-a-body
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-per-minute-rate-limiting
   target: application.applicationcomponent.throttle-manager
   predicate: tests
@@ -6407,6 +6630,12 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-proxy-httprequest-handler-class-test-http-method-routing
+  target: api.operation.patch-proxied-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: api
   category: structural
 - source: testing.testcasesketch.test-proxy-httprequest-handler-class-test-http-method-routing
   target: application.applicationcomponent.proxy-http-request-handler
@@ -7074,6 +7303,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-unreadable-bodies-test-chunked-body-is-forwarded-with-a-content-length
+  target: motivation.requirement.cache-get-and-post-by-request-signature
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.test-unreadable-bodies-test-chunked-body-is-forwarded-with-a-content-length
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-unreadable-bodies-test-invalid-chunk-size-is-a-bad-request
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-unreadable-bodies-test-invalid-content-length-is-a-bad-request
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-unreadable-bodies-test-transfer-encoding-is-not-copied-upstream
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-update-and-reload
   target: application.applicationcomponent.configuration-manager
   predicate: tests
@@ -7256,6 +7515,24 @@
   category: structural
 - source: testing.testcasesketch.test-waiter-count-tracking
   target: application.applicationfunction.join-or-own-in-flight-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-write-method-bodies-test-body-reaches-upstream
+  target: motivation.requirement.cache-get-and-post-by-request-signature
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.test-write-method-bodies-test-body-reaches-upstream
+  target: application.applicationfunction.forward-upstream-request
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-write-method-bodies-test-post-body-still-reaches-upstream-and-is-cached
+  target: application.applicationprocess.proxy-request-pipeline
   predicate: tests
   layer: testing
   targetLayer: application
