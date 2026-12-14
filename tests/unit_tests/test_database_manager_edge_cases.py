@@ -407,6 +407,74 @@ class TestDataMigrationEdgeCases:
         for db in dbs:
             db.close()
 
+    def _with_one_locked_attempt(self, db, error_message):
+        """Make the next pooled connection fail every statement with error_message.
+
+        Returns the failing connection; real connections are used after it.
+        """
+        locked = MagicMock()
+        locked.cursor.return_value.execute.side_effect = sqlite3.OperationalError(error_message)
+        locked.in_transaction = False
+        real_get, real_return = db.get_connection, db.return_connection
+        pending = [locked]
+
+        def get_connection():
+            return pending.pop() if pending else real_get()
+
+        def return_connection(conn):
+            if conn is not locked:
+                real_return(conn)
+
+        db.get_connection = get_connection
+        db.return_connection = return_connection
+        return locked
+
+    def test_schema_initialization_retries_locked_table(self):
+        """A shared-cache table lock during schema creation is retried, not raised (#36)."""
+        db = DatabaseManager(":memory:")
+        locked = self._with_one_locked_attempt(db, "database table is locked")
+
+        with patch("time.sleep") as mock_sleep:
+            db._initialize_schema()
+
+        assert locked.cursor.return_value.execute.called
+        mock_sleep.assert_called_once()
+        rows = db.execute_query("SELECT name FROM sqlite_master WHERE type='table' AND name='metrics'")
+        assert rows == [("metrics",)]
+        db.close()
+
+    def test_schema_initialization_raises_when_lock_persists(self):
+        """A lock that outlasts every retry is raised."""
+        db = DatabaseManager(":memory:")
+        locked = MagicMock()
+        locked.cursor.return_value.execute.side_effect = sqlite3.OperationalError("database table is locked")
+        locked.in_transaction = False
+
+        with patch.object(db, "get_connection", return_value=locked), patch.object(db, "return_connection"):
+            with patch("time.sleep"):
+                with pytest.raises(sqlite3.OperationalError, match="table is locked"):
+                    db._initialize_schema(retries=3)
+
+        assert locked.cursor.return_value.execute.call_count == 3
+        db.close()
+
+    def test_failed_statement_rolls_back_before_pooling(self):
+        """A connection left in a transaction by a failed statement is rolled back before reuse."""
+        db = DatabaseManager(":memory:")
+        conn = MagicMock()
+        conn.cursor.return_value.execute.side_effect = sqlite3.OperationalError("database is locked")
+        conn.in_transaction = True
+
+        with patch.object(db, "get_connection", return_value=conn), patch.object(db, "return_connection"):
+            with patch("time.sleep"):
+                with pytest.raises(sqlite3.OperationalError):
+                    db.execute_update(
+                        "INSERT INTO metrics (domain, method, cache_hit) VALUES ('d', 'GET', 1)", retries=2
+                    )
+
+        assert conn.rollback.call_count == 2
+        db.close()
+
     def test_execute_query_with_zero_retries(self):
         """Test execute_query with zero retries reaches fallback return."""
         db = DatabaseManager(":memory:")

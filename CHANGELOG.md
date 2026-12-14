@@ -8,7 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **PATCH is forwarded upstream** with its body, never cached, as PUT and DELETE are. It was answered 501. (#29)
+
 ### Fixed
+- **PUT and DELETE bodies reach the upstream.** Only a POST body was read and forwarded; PUT and DELETE arrived
+  with an empty body. (#37)
+- **Database managers created at the same time no longer fail with "database table is locked".** Managers opened
+  on `:memory:` share one shared-cache database, where a table lock held by another connection fails at once
+  instead of waiting. Schema creation now retries locked tables and databases with backoff, as other statements
+  do, and a statement that fails mid-transaction is rolled back before its connection returns to the pool. (#36)
 - `api-buddy --version` reports the package version instead of 0.1.0, and its help no longer points at a missing
   `example_ttl_config.json`; it links the field guide instead.
 - `GET /admin/config` reports the package version as `proxy_version` instead of 1.0.0.

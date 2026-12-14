@@ -84,6 +84,10 @@ class TestProxyHTTPRequestHandlerClass:
                 handler.do_PUT()
                 mock_handle.assert_called_with("PUT")
 
+                # Test PATCH method
+                handler.do_PATCH()
+                mock_handle.assert_called_with("PATCH")
+
                 # Test DELETE method
                 handler.do_DELETE()
                 mock_handle.assert_called_with("DELETE")

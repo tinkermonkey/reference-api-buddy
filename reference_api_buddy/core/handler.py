@@ -23,6 +23,10 @@ from reference_api_buddy.utils.logger import get_logger
 # Request headers never copied to the upstream request: hop-by-hop framing, and the proxy's own key.
 _UPSTREAM_EXCLUDED_HEADERS = {"host", "connection", "content-length", PROXY_KEY_HEADER.lower()}
 
+# Methods whose request body is read and forwarded upstream. Only POST's body is part of a
+# cache key; PUT, PATCH and DELETE are never cached.
+_BODY_METHODS = ("POST", "PUT", "PATCH", "DELETE")
+
 # What the proxy key is replaced with in the access log.
 _REDACTED = "[REDACTED]"
 
@@ -260,8 +264,8 @@ class RequestProcessingMixin:
             # Ensure we accept gzip encoding
             req.add_header("Accept-Encoding", "gzip, deflate")
 
-            # Add body for POST requests
-            if body and method == "POST":
+            # Forward the request body (POST, PUT, PATCH, DELETE)
+            if body:
                 req.data = body
 
             self.logger.debug(f"Making {method} request to {real_url} with timeout=60")
@@ -375,6 +379,12 @@ class RequestProcessingMixin:
             error_msg = f"Upstream server error: {str(e)}"
             return error_msg.encode("utf-8"), 502, {"Content-Type": "text/plain"}
 
+    def _read_request_body(self, method: str):
+        """Read the request body of a method that carries one; None for the others."""
+        if method not in _BODY_METHODS:
+            return None
+        return self.rfile.read(int(self.headers.get("Content-Length", 0)))
+
     def _handle_request(self, method: str):
         try:
             import time
@@ -442,8 +452,7 @@ class RequestProcessingMixin:
             if matched:
                 target_url = request_path
 
-                # Read request body for POST requests
-                body = self.rfile.read(int(self.headers.get("Content-Length", 0))) if method == "POST" else None
+                body = self._read_request_body(method)
 
                 # Caching - check cache first before any throttling
                 cache_key = None
@@ -484,7 +493,7 @@ class RequestProcessingMixin:
                         self.logger.info(f"Cache miss for key: {cache_key}")
 
                 # Deduplicate concurrent requests for the same resource. Only cacheable
-                # methods have a cache key; PUT/DELETE must never share an in-flight slot.
+                # methods have a cache key; PUT/PATCH/DELETE must never share an in-flight slot.
                 # Do this BEFORE rate limiting to avoid counting duplicate requests.
                 inflight_tracker = getattr(self.proxy, "inflight_tracker", None)
                 if cache_key is not None and inflight_tracker is not None:
@@ -570,8 +579,7 @@ class RequestProcessingMixin:
             # In a real implementation, this would forward the request to the mapped
             # upstream
             self.logger.debug(f"Proxying request for path: {request_path}")
-            # Read request body for POST requests
-            body = self.rfile.read(int(self.headers.get("Content-Length", 0))) if method == "POST" else None
+            body = self._read_request_body(method)
             response_data, status_code, headers = self._forward_request(method, request_path, body, self.headers)
             self.send_response(status_code)
             for k, v in headers.items():
@@ -1141,6 +1149,9 @@ class ProxyHTTPRequestHandler(RequestProcessingMixin, BaseHTTPRequestHandler):
 
     def do_PUT(self):
         self._handle_request("PUT")
+
+    def do_PATCH(self):
+        self._handle_request("PATCH")
 
     def do_DELETE(self):
         self._handle_request("DELETE")

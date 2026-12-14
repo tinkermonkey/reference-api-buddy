@@ -1,9 +1,11 @@
 """Database manager: connection pooling, schema, thread safety."""
 
+import random
 import sqlite3
 import threading
+import time
 from datetime import datetime
-from typing import Any, List
+from typing import Any, Callable, List, TypeVar
 
 from reference_api_buddy.utils.logger import get_logger
 
@@ -31,6 +33,8 @@ def convert_timestamp(val):
 sqlite3.register_adapter(datetime, adapt_datetime_iso)
 sqlite3.register_converter("datetime", convert_datetime)
 sqlite3.register_converter("timestamp", convert_timestamp)
+
+_T = TypeVar("_T")
 
 SCHEMA = [
     # Cache entries table
@@ -104,15 +108,55 @@ class DatabaseManager:
             conn.execute("PRAGMA busy_timeout=5000")
             self._pool.append(conn)
 
-    def _initialize_schema(self):
-        conn = self.get_connection()
-        try:
-            cur = conn.cursor()
+    def _initialize_schema(self, retries: int = 10, delay: float = 0.05):
+        """Create the tables and indexes, retrying while another connection holds a lock.
+
+        Every manager opened on ":memory:" shares one in-memory database in shared-cache mode,
+        where a table lock held by another connection fails at once with "database table is
+        locked" (busy_timeout does not apply), so managers created at the same time collide.
+        The statements are idempotent, so a retry runs them all again.
+        """
+
+        def create(cur: sqlite3.Cursor) -> None:
             for stmt in SCHEMA:
                 cur.execute(stmt)
-            conn.commit()
-        finally:
-            self.return_connection(conn)
+
+        self._run_with_lock_retry(create, commit=True, retries=retries, delay=delay, default=None)
+
+    def _run_with_lock_retry(
+        self,
+        operation: Callable[[sqlite3.Cursor], _T],
+        commit: bool,
+        retries: int,
+        delay: float,
+        default: _T,
+    ) -> _T:
+        """Run operation on a pooled connection, retrying SQLite lock errors with backoff.
+
+        Retries "database is locked" (SQLITE_BUSY past busy_timeout) and "database table is
+        locked" (SQLITE_LOCKED, a shared-cache table lock) with exponential backoff and jitter.
+        Other errors, and a lock error on the last attempt, are raised. With no attempts
+        (retries=0) it returns default.
+        """
+        for attempt in range(retries):
+            conn = self.get_connection()
+            try:
+                result = operation(conn.cursor())
+                if commit:
+                    conn.commit()
+                return result
+            except sqlite3.OperationalError as e:
+                if conn.in_transaction:
+                    conn.rollback()
+                if "locked" in str(e).lower() and attempt < retries - 1:
+                    # Exponential backoff with jitter to avoid thundering herd
+                    backoff = delay * (2**attempt) + random.uniform(0, 0.1)
+                    time.sleep(min(backoff, 1.0))  # Cap at 1 second
+                    continue
+                raise
+            finally:
+                self.return_connection(conn)
+        return default
 
     def get_connection(self) -> sqlite3.Connection:
         with self._lock:
@@ -137,48 +181,18 @@ class DatabaseManager:
                 conn.close()
 
     def execute_query(self, query: str, params: tuple = (), retries: int = 10, delay: float = 0.05) -> List[Any]:
-        import random
-        import time
+        def run(cur: sqlite3.Cursor) -> List[Any]:
+            cur.execute(query, params)
+            return cur.fetchall()
 
-        for attempt in range(retries):
-            conn = self.get_connection()
-            try:
-                cur = conn.cursor()
-                cur.execute(query, params)
-                rows = cur.fetchall()
-                return rows
-            except sqlite3.OperationalError as e:
-                if "locked" in str(e).lower() and attempt < retries - 1:
-                    # Exponential backoff with jitter to avoid thundering herd
-                    backoff = delay * (2**attempt) + random.uniform(0, 0.1)
-                    time.sleep(min(backoff, 1.0))  # Cap at 1 second
-                    continue
-                raise
-            finally:
-                self.return_connection(conn)
-        return []
+        return self._run_with_lock_retry(run, commit=False, retries=retries, delay=delay, default=[])
 
     def execute_update(self, query: str, params: tuple = (), retries: int = 10, delay: float = 0.05) -> int:
-        import random
-        import time
+        def run(cur: sqlite3.Cursor) -> int:
+            cur.execute(query, params)
+            return cur.rowcount
 
-        for attempt in range(retries):
-            conn = self.get_connection()
-            try:
-                cur = conn.cursor()
-                cur.execute(query, params)
-                conn.commit()
-                return cur.rowcount
-            except sqlite3.OperationalError as e:
-                if "locked" in str(e).lower() and attempt < retries - 1:
-                    # Exponential backoff with jitter to avoid thundering herd
-                    backoff = delay * (2**attempt) + random.uniform(0, 0.1)
-                    time.sleep(min(backoff, 1.0))  # Cap at 1 second
-                    continue
-                raise
-            finally:
-                self.return_connection(conn)
-        return 0
+        return self._run_with_lock_retry(run, commit=True, retries=retries, delay=delay, default=0)
 
     def close(self):
         """Close all pooled database connections."""
