@@ -5,7 +5,7 @@ the data is non-secure and not changing frequently (ConceptNet, DBpedia, Wikidat
 """
 
 # Set before the submodule imports: core.handler imports it while this package is loading.
-__version__ = "0.5.3"
+__version__ = "0.6.0"
 
 from reference_api_buddy.cache.engine import CacheEngine
 from reference_api_buddy.core.proxy import CachingProxy, SecurityError

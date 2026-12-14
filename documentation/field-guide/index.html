@@ -555,7 +555,7 @@ table.idea th:nth-child(3) { color: var(--accent-ink); }
       </div>
     </nav>
     <div class="sidebar-foot">
-      <strong>Written against main</strong> on 2026-12-10, release 0.5.3.<br><a href="https://github.com/tinkermonkey/reference-api-buddy" target="_blank" rel="noopener">tinkermonkey/reference-api-buddy</a>
+      <strong>Written against main</strong> on 2026-12-14, release 0.6.0.<br><a href="https://github.com/tinkermonkey/reference-api-buddy" target="_blank" rel="noopener">tinkermonkey/reference-api-buddy</a>
     </div>
   </aside>
 
@@ -564,7 +564,7 @@ table.idea th:nth-child(3) { color: var(--accent-ink); }
       <div class="crumbs"><span>guide</span><span>/</span><b id="crumb">overview</b></div>
       <div class="topbar-chips">
         <span class="shell-chip">pip install reference-api-buddy</span>
-        <span class="env-pill">v0.5.3</span>
+        <span class="env-pill">v0.6.0</span>
       </div>
     </header>
 
@@ -793,7 +793,7 @@ monitor.get_upstream_stats()["by_domain"]</span></pre></div>
     <div class="section-head">
       <div class="eyebrow">What ships</div>
       <h2>The module, the command and the endpoints</h2>
-      <p>Everything below is in release 0.5.3. The <a href="https://github.com/tinkermonkey/reference-api-buddy#readme" target="_blank" rel="noopener">README</a> has the full configuration example.</p>
+      <p>Everything below is in release 0.6.0. The <a href="https://github.com/tinkermonkey/reference-api-buddy#readme" target="_blank" rel="noopener">README</a> has the full configuration example.</p>
     </div>
     <div class="table-wrap">
       <table>
@@ -862,14 +862,15 @@ monitor.get_upstream_stats()["by_domain"]</span></pre></div>
     <div class="section-head">
       <div class="eyebrow">Where it stands</div>
       <h2>What works, what's moving, what's known</h2>
-      <p>As of 2026-12-10 on <code class="inline">main</code>. After the functional gaps below are closed, the package moves to maintenance only, with a weekly check for security issues (<a href="https://github.com/tinkermonkey/reference-api-buddy/issues/24" target="_blank" rel="noopener">#24</a>).</p>
+      <p>As of 2026-12-14 on <code class="inline">main</code>. After the functional gaps below are closed, the package moves to maintenance only, with a weekly check for security issues (<a href="https://github.com/tinkermonkey/reference-api-buddy/issues/24" target="_blank" rel="noopener">#24</a>).</p>
     </div>
     <div class="grid-3 status">
       <div class="panel">
-        <div class="panel-head"><span class="eyebrow">Works today</span><span class="right chip ok">v0.5.3</span></div>
+        <div class="panel-head"><span class="eyebrow">Works today</span><span class="right chip ok">v0.6.0</span></div>
         <div class="panel-body">
           <ul class="slist">
             <li>Caching of GET and POST in SQLite or memory, with per-API TTLs, compression and LRU eviction</li>
+            <li>PUT, PATCH and DELETE forwarded with their bodies, never cached</li>
             <li>Request coalescing for identical misses</li>
             <li>Per-second, per-minute and per-hour limits on misses</li>
             <li>Optional proxy key in four placements</li>
@@ -882,8 +883,7 @@ monitor.get_upstream_stats()["by_domain"]</span></pre></div>
         <div class="panel-head"><span class="eyebrow">In progress</span><span class="right chip accent">gaps</span></div>
         <div class="panel-body">
           <ul class="slist">
-            <li>Forward PATCH requests, which get 501 today: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/29" target="_blank" rel="noopener">#29</a></li>
-            <li>A patch release with that fix: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/31" target="_blank" rel="noopener">#31</a></li>
+            <li>Release 0.6.0 to PyPI, with PATCH forwarding (<a href="https://github.com/tinkermonkey/reference-api-buddy/issues/29" target="_blank" rel="noopener">#29</a>) and the write-body and Windows fixes (<a href="https://github.com/tinkermonkey/reference-api-buddy/issues/37" target="_blank" rel="noopener">#37</a>, <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/36" target="_blank" rel="noopener">#36</a>): <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/31" target="_blank" rel="noopener">#31</a></li>
             <li>Tracking: <a href="https://github.com/tinkermonkey/reference-api-buddy/issues/30" target="_blank" rel="noopener">#30</a></li>
           </ul>
         </div>
@@ -911,7 +911,7 @@ monitor.get_upstream_stats()["by_domain"]</span></pre></div>
     </div>
     <div class="links">
       <a class="xlink" href="https://github.com/tinkermonkey/reference-api-buddy#readme" target="_blank" rel="noopener"><span class="to">README</span><b>Install and configuration</b><span>The full configuration example and development setup.</span></a>
-      <a class="xlink" href="https://github.com/tinkermonkey/reference-api-buddy/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="to">Changelog</span><b>What changed in each release</b><span>Including the 0.5.3 proxy-key fixes.</span></a>
+      <a class="xlink" href="https://github.com/tinkermonkey/reference-api-buddy/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><span class="to">Changelog</span><b>What changed in each release</b><span>Including 0.6.0, which forwards PATCH.</span></a>
       <a class="xlink" href="https://pypi.org/project/reference-api-buddy/" target="_blank" rel="noopener"><span class="to">PyPI</span><b>reference-api-buddy</b><span>Releases and install.</span></a>
     </div>
   </section>
@@ -922,7 +922,7 @@ monitor.get_upstream_stats()["by_domain"]</span></pre></div>
 
     <footer class="statusbar">
       <span class="live"><span class="dot"></span>reference-api-buddy</span>
-      <span>127.0.0.1:8080</span><span>v0.5.3</span>
+      <span>127.0.0.1:8080</span><span>v0.6.0</span>
       <span id="status-page">overview</span>
     </footer>
   </div>
