@@ -45,26 +45,12 @@ product.milestone.known-functional-gaps-closed:
   description: The proxy has no known functional gap left, so it can go into maintenance only mode. Mirrors the House milestone of the same name and GitHub milestone 2.
   attributes:
     status: active
-    documentation: "Criteria: PATCH requests are forwarded upstream, handled like PUT and DELETE, with tests (#29, met in PR #38); the fix is released to PyPI (#31, release 0.6.0)."
+    documentation: "Criteria: PATCH forwarded upstream like PUT and DELETE, with tests (#29); PUT and DELETE bodies forwarded (#37); concurrent schema initialization no longer fails on a locked table (#36); all met in PR #38. Released to PyPI as 0.6.0 (#31)."
   source_reference:
     provenance: manual
     locations:
       - file: CHANGELOG.md
   accepted_gaps:
-    - direction: incoming
-      predicate: scheduled-for
-      other_spec_node_id: product.feature
-      reason: The milestone closes gaps in existing features (path-based domain mapping already forwards requests); it schedules no new feature.
-      decided_by: agent
-      decided_at: 2026-12-14T20:38:06.533Z
-      changeset: changeset-1797280672008-aytxann8k
-    - direction: incoming
-      predicate: scheduled-for
-      other_spec_node_id: product.softwarecapability
-      reason: "No new capability: the milestone fixes how existing request forwarding handles PATCH and write bodies."
-      decided_by: agent
-      decided_at: 2026-12-14T20:38:08.233Z
-      changeset: changeset-1797280672008-aytxann8k
     - direction: outgoing
       predicate: precedes
       other_spec_node_id: product.milestone

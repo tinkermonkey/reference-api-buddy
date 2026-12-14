@@ -1,0 +1,16 @@
+id: changeset-1797280825210-qn7z199bi
+name: release-0-6-0-milestone-scope
+description: |-
+  Schedule the existing feature and capability that the known-gaps milestone changes, as earlier fix releases do, and name all four of its issues in its criteria.
+
+  **In scope:**
+  - `product.milestone.known-functional-gaps-closed`: reopen the two scheduled-for gaps, and list #29, #37, #36 and #31 in its criteria
+  - `product.feature.path-based-domain-mapping`, `product.softwarecapability.configurable-domain-routing` and `product.feature.persistent-sqlite-cache` scheduled-for it
+
+  **Done when:** the milestone has the scheduled-for links, as `product.milestone.release-0-5-3` does, and no accepted gap contradicts them.
+created: 2026-12-14T20:40:25.214Z
+status: committed
+baseSnapshot: v2:sha256:751ccdefc73780f8d3dc85ad58ba17a15af815d0cb2e749078399de88f7c6998
+origin:
+  kind: plan
+purpose: plan
