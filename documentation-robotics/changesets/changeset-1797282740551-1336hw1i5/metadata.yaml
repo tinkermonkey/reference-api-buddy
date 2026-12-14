@@ -1,0 +1,15 @@
+id: changeset-1797282740551-1336hw1i5
+name: known-gaps-milestone-reached
+description: |-
+  Mirror the House milestone "Known functional gaps closed", reached on 2026-12-14 when 0.6.0 reached PyPI, into the model.
+
+  **In scope:**
+  - `product.milestone.known-functional-gaps-closed`: status completed, with the reached date and its criteria as House now words them
+
+  **Done when:** the DR milestone says completed, as `product.milestone.release-0-5-3` does.
+created: 2026-12-14T21:12:20.557Z
+status: committed
+baseSnapshot: v2:sha256:6dc103825510816cd6d878433189024cc87fd62463bcc46fe1b5ae0968aad30c
+origin:
+  kind: plan
+purpose: plan
