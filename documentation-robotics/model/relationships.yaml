@@ -3587,6 +3587,11 @@
   predicate: precedes
   layer: product
   category: structural
+- source: product.milestone.release-0-5-3
+  target: product.milestone.known-functional-gaps-closed
+  predicate: precedes
+  layer: product
+  category: structural
 - source: product.persona.pipeline-builder
   target: business.businessrole.pipeline-developer-role
   predicate: references

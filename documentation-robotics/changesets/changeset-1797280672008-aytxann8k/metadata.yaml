@@ -1,0 +1,17 @@
+id: changeset-1797280672008-aytxann8k
+name: release-0-6-0
+description: |-
+  Release 0.6.0, which forwards PATCH (#29) and fixes write bodies and the Windows schema lock (#37, #36). The model's version follows the package, and the House milestone the release serves is mirrored in.
+
+  **In scope:**
+  - `api.info.reference-api-buddy-info`: version 0.6.0
+  - `technology.artifact.reference-api-buddy-package`: the 0.6.0 wheel and sdist
+  - `product.milestone.known-functional-gaps-closed`, active, after `product.milestone.release-0-5-3`
+
+  **Done when:** the model names 0.6.0 where it named 0.5.3 as the current version, and the milestone is in the product layer.
+created: 2026-12-14T20:37:52.013Z
+status: committed
+baseSnapshot: v2:sha256:0619f0934506c9bfb9e0c0b980ff55a98025850370c973267e29e060d0ca0485
+origin:
+  kind: plan
+purpose: plan
