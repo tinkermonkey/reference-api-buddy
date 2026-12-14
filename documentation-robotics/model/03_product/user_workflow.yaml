@@ -5,9 +5,7 @@ product.userworkflow.route-pipeline-calls-through-the-proxy:
   type: userworkflow
   layer_id: product
   name: Route Pipeline Calls Through The Proxy
-  description: Configure the proxy for the APIs a pipeline uses, start it, point
-    the API clients at it and rerun the pipeline with repeat calls answered from
-    the cache.
+  description: Configure the proxy for the APIs a pipeline uses, start it, point the API clients at it and rerun the pipeline with repeat calls answered from the cache.
   attributes:
     complexity: simple
   metadata:

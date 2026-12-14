@@ -5,11 +5,9 @@ api.response.get-proxied-upstream-request-200:
   type: response
   layer_id: api
   name: GET Proxied Upstream Request 200
-  description: Upstream response (2xx is cached); upstream error statuses and
-    bodies pass through.
+  description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   attributes:
-    description: Upstream response (2xx is cached); upstream error statuses and
-      bodies pass through.
+    description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   source_reference:
     provenance: manual
     locations:
@@ -140,11 +138,9 @@ api.response.post-proxied-upstream-request-200:
   type: response
   layer_id: api
   name: POST Proxied Upstream Request 200
-  description: Upstream response (2xx is cached); upstream error statuses and
-    bodies pass through.
+  description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   attributes:
-    description: Upstream response (2xx is cached); upstream error statuses and
-      bodies pass through.
+    description: Upstream response (2xx is cached); upstream error statuses and bodies pass through.
   source_reference:
     provenance: manual
     locations:

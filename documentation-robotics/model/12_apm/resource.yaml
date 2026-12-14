@@ -5,9 +5,7 @@ apm.resource.reference-api-buddy-process:
   type: resource
   layer_id: apm
   name: Reference API Buddy Process
-  description: The Python process running the proxy; the package sets no
-    OpenTelemetry resource attributes, it logs through the standard logging
-    module.
+  description: The Python process running the proxy; the package sets no OpenTelemetry resource attributes, it logs through the standard logging module.
   attributes:
     droppedAttributesCount: 0
   source_reference:

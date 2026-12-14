@@ -20,12 +20,10 @@ product.workflowstep.start-the-proxy:
   type: workflowstep
   layer_id: product
   name: Start The Proxy
-  description: Start it embedded with CachingProxy.start() or standalone with
-    api-buddy --config.
+  description: Start it embedded with CachingProxy.start() or standalone with api-buddy --config.
   attributes:
     sequence: 2
-    action: Start it embedded with CachingProxy.start() or standalone with api-buddy
-      --config.
+    action: Start it embedded with CachingProxy.start() or standalone with api-buddy --config.
   metadata:
     created_at: 2026-11-24T17:55:54.511Z
     updated_at: 2026-11-24T17:55:54.511Z
@@ -37,12 +35,10 @@ product.workflowstep.point-clients-at-the-proxy:
   type: workflowstep
   layer_id: product
   name: Point Clients At The Proxy
-  description: Set each API client's base URL to
-    http://127.0.0.1:<port>/<domain_key>/, adding the secure key if required.
+  description: Set each API client's base URL to http://127.0.0.1:<port>/<domain_key>/, adding the secure key if required.
   attributes:
     sequence: 3
-    action: Set each API client's base URL to http://127.0.0.1:<port>/<domain_key>/,
-      adding the secure key if required.
+    action: Set each API client's base URL to http://127.0.0.1:<port>/<domain_key>/, adding the secure key if required.
   metadata:
     created_at: 2026-11-24T17:55:54.511Z
     updated_at: 2026-11-24T17:55:54.511Z

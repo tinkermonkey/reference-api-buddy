@@ -5,9 +5,7 @@ technology.technologyprocess.ci-pipeline:
   type: technologyprocess
   layer_id: technology
   name: CI Pipeline
-  description: "GitHub Actions on push and PR: flake8, black, isort, mypy
-    (non-blocking), pytest with coverage on Ubuntu, Windows and macOS for Python
-    3.10 to 3.15, plus bandit and pip-audit."
+  description: "GitHub Actions on push and PR: flake8, black, isort, mypy (non-blocking), pytest with coverage on Ubuntu, Windows and macOS for Python 3.10 to 3.15, plus bandit and pip-audit."
   source_reference:
     provenance: manual
     locations:
@@ -23,8 +21,7 @@ technology.technologyprocess.release-publishing:
   type: technologyprocess
   layer_id: technology
   name: Release Publishing
-  description: "On a published GitHub release: build wheel and sdist, twine check,
-    publish to PyPI."
+  description: "On a published GitHub release: build wheel and sdist, twine check, publish to PyPI."
   source_reference:
     provenance: manual
     locations:

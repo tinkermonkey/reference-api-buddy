@@ -5,8 +5,7 @@ motivation.driver.repeated-reference-api-calls:
   type: driver
   layer_id: motivation
   name: Repeated Reference API Calls
-  description: Pipelines re-request the same slowly-changing reference data every
-    time they run during development, so most upstream calls are redundant.
+  description: Pipelines re-request the same slowly-changing reference data every time they run during development, so most upstream calls are redundant.
   attributes:
     category: operational
   metadata:
@@ -20,9 +19,7 @@ motivation.driver.upstream-rate-limits-and-costs:
   type: driver
   layer_id: motivation
   name: Upstream Rate Limits And Costs
-  description: Upstream reference APIs throttle or block heavy callers and paid
-    APIs bill per request, so redundant calls cost money and get pipelines rate
-    limited.
+  description: Upstream reference APIs throttle or block heavy callers and paid APIs bill per request, so redundant calls cost money and get pipelines rate limited.
   attributes:
     category: business
   metadata:

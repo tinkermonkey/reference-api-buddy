@@ -5,8 +5,7 @@ application.dataobject.in-flight-request:
   type: dataobject
   layer_id: application
   name: In Flight Request
-  description: "Per-key coordination record: a threading.Event, the shared (body,
-    status, headers) result or error, and the waiter count."
+  description: "Per-key coordination record: a threading.Event, the shared (body, status, headers) result or error, and the waiter count."
   source_reference:
     provenance: extracted
     locations:
@@ -23,9 +22,7 @@ application.dataobject.domain-throttle-state:
   type: dataobject
   layer_id: application
   name: Domain Throttle State
-  description: "Per-domain throttle state held in memory: violations, delay, last
-    violation, total requests and the hour, minute and second timestamp
-    windows."
+  description: "Per-domain throttle state held in memory: violations, delay, last violation, total requests and the hour, minute and second timestamp windows."
   source_reference:
     provenance: extracted
     locations:
@@ -42,8 +39,7 @@ application.dataobject.proxy-metrics-snapshot:
   type: dataobject
   layer_id: application
   name: Proxy Metrics Snapshot
-  description: "Dictionary returned by get_metrics(): counters, uptime and the
-    recorded events."
+  description: "Dictionary returned by get_metrics(): counters, uptime and the recorded events."
   source_reference:
     provenance: extracted
     locations:

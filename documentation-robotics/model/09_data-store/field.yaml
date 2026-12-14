@@ -309,8 +309,7 @@ data-store.field.metrics-status-code:
   type: field
   layer_id: data-store
   name: metrics status_code
-  description: metrics.status_code Added at runtime by store_upstream_metrics with
-    ALTER TABLE when missing.
+  description: metrics.status_code Added at runtime by store_upstream_metrics with ALTER TABLE when missing.
   attributes:
     dataType: INTEGER
     nullable: true

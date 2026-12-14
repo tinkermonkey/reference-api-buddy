@@ -5,8 +5,7 @@ application.applicationservice.cached-reference-proxying:
   type: applicationservice
   layer_id: application
   name: Cached Reference Proxying
-  description: Forward a client's request to the mapped upstream, answering from
-    the cache when it can and pacing the upstream otherwise.
+  description: Forward a client's request to the mapped upstream, answering from the cache when it can and pacing the upstream otherwise.
   attributes:
     serviceType: synchronous
   source_reference:
@@ -25,8 +24,7 @@ application.applicationservice.admin-diagnostics:
   type: applicationservice
   layer_id: application
   name: Admin Diagnostics
-  description: Health, sanitized configuration, component status, domain mappings,
-    cache statistics and configuration validation over HTTP.
+  description: Health, sanitized configuration, component status, domain mappings, cache statistics and configuration validation over HTTP.
   attributes:
     serviceType: synchronous
   source_reference:
@@ -64,8 +62,7 @@ application.applicationservice.embedded-proxy-control:
   type: applicationservice
   layer_id: application
   name: Embedded Proxy Control
-  description: Start, stop, reconfigure and clear the cache of an embedded proxy,
-    and read its secure key.
+  description: Start, stop, reconfigure and clear the cache of an embedded proxy, and read its secure key.
   attributes:
     serviceType: synchronous
   source_reference:

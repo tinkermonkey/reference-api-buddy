@@ -24,8 +24,7 @@ data-store.collection.metrics:
   type: collection
   layer_id: data-store
   name: metrics
-  description: One row per proxied request (cache hits and upstream calls) for
-    upstream statistics.
+  description: One row per proxied request (cache hits and upstream calls) for upstream statistics.
   attributes:
     collectionType: TABLE
   source_reference:

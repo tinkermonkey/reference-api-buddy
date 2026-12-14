@@ -5,11 +5,7 @@ motivation.requirement.cache-get-and-post-by-request-signature:
   type: requirement
   layer_id: motivation
   name: Cache GET And POST By Request Signature
-  description: GET responses are cached by method plus normalized URL (lower-cased
-    scheme and host, sorted query, trailing slash ignored); POST responses also
-    key on the request body, JSON bodies normalized with sorted keys and other
-    bodies hashed. PUT and DELETE are forwarded without caching. (PATCH has no
-    handler, so http.server answers 501.)
+  description: GET responses are cached by method plus normalized URL (lower-cased scheme and host, sorted query, trailing slash ignored); POST responses also key on the request body, JSON bodies normalized with sorted keys and other bodies hashed. PUT and DELETE are forwarded without caching. (PATCH has no handler, so http.server answers 501.)
   attributes:
     requirementType: functional
     priority: critical
@@ -28,8 +24,7 @@ motivation.requirement.persistent-or-in-memory-cache:
   type: requirement
   layer_id: motivation
   name: Persistent Or In Memory Cache
-  description: cache.database_path selects an on-disk SQLite file, or ':memory:'
-    for a shared in-memory SQLite database.
+  description: cache.database_path selects an on-disk SQLite file, or ':memory:' for a shared in-memory SQLite database.
   attributes:
     requirementType: functional
     priority: high
@@ -48,9 +43,7 @@ motivation.requirement.configurable-cache-ttl:
   type: requirement
   layer_id: motivation
   name: Configurable Cache TTL
-  description: Cache entries expire after cache.default_ttl_seconds (default
-    86400) unless the domain mapping sets ttl_seconds; expired entries are
-    deleted on read and at startup.
+  description: Cache entries expire after cache.default_ttl_seconds (default 86400) unless the domain mapping sets ttl_seconds; expired entries are deleted on read and at startup.
   attributes:
     requirementType: functional
     priority: high
@@ -69,8 +62,7 @@ motivation.requirement.cache-only-successful-responses:
   type: requirement
   layer_id: motivation
   name: Cache Only Successful Responses
-  description: Only 2xx responses are cached, so upstream errors, 429s and
-    replayed 304s are never served for a whole TTL.
+  description: Only 2xx responses are cached, so upstream errors, 429s and replayed 304s are never served for a whole TTL.
   attributes:
     requirementType: functional
     priority: high
@@ -89,10 +81,7 @@ motivation.requirement.bounded-cache-size:
   type: requirement
   layer_id: motivation
   name: Bounded Cache Size
-  description: The cache holds at most cache.max_cache_entries entries (default
-    1000), evicting least recently accessed entries, and skips responses over
-    cache.max_cache_response_size (default 10 MB); bodies over 1 KB are
-    zlib-compressed.
+  description: The cache holds at most cache.max_cache_entries entries (default 1000), evicting least recently accessed entries, and skips responses over cache.max_cache_response_size (default 10 MB); bodies over 1 KB are zlib-compressed.
   attributes:
     requirementType: non-functional
     priority: medium
@@ -111,13 +100,7 @@ motivation.requirement.per-domain-rate-limiting:
   type: requirement
   layer_id: motivation
   name: Per Domain Rate Limiting
-  description: "Each mapped domain is limited per hour
-    (throttling.default_requests_per_hour or domain_limits) and optionally per
-    minute and per second (max_requests_per_minute, max_requests_per_second).
-    The proxy sleeps to stay inside the limits, and answers 429 with Retry-After
-    and X-RateLimit headers when the wait would exceed
-    throttling.progressive_max_delay. Only upstream requests count: cache hits
-    are never throttled."
+  description: "Each mapped domain is limited per hour (throttling.default_requests_per_hour or domain_limits) and optionally per minute and per second (max_requests_per_minute, max_requests_per_second). The proxy sleeps to stay inside the limits, and answers 429 with Retry-After and X-RateLimit headers when the wait would exceed throttling.progressive_max_delay. Only upstream requests count: cache hits are never throttled."
   attributes:
     requirementType: functional
     priority: high
@@ -136,9 +119,7 @@ motivation.requirement.deduplicate-concurrent-requests:
   type: requirement
   layer_id: motivation
   name: Deduplicate Concurrent Requests
-  description: Concurrent cache misses for the same cache key make one upstream
-    request; the other callers wait (up to 60 s) and share its result, and do
-    not count against rate limits.
+  description: Concurrent cache misses for the same cache key make one upstream request; the other callers wait (up to 60 s) and share its result, and do not count against rate limits.
   attributes:
     requirementType: functional
     priority: high
@@ -157,10 +138,7 @@ motivation.requirement.optional-secure-key-access-control:
   type: requirement
   layer_id: motivation
   name: Optional Secure Key Access Control
-  description: When security.require_secure_key is set, every request must carry
-    the proxy's secure key (generated as 256 random bits, or supplied as
-    security.secure_key) as a path prefix, a ?key= query parameter, an
-    X-API-Buddy-Key header or an Authorization Bearer token, else 401.
+  description: When security.require_secure_key is set, every request must carry the proxy's secure key (generated as 256 random bits, or supplied as security.secure_key) as a path prefix, a ?key= query parameter, an X-API-Buddy-Key header or an Authorization Bearer token, else 401.
   attributes:
     requirementType: functional
     priority: high
@@ -179,10 +157,7 @@ motivation.requirement.admin-debug-endpoints:
   type: requirement
   layer_id: motivation
   name: Admin Debug Endpoints
-  description: Expose /admin/health, /admin/config, /admin/status, /admin/domains,
-    /admin/cache, /admin/cache/{domain} and POST /admin/validate-config, behind
-    the secure key, rate limited per client IP, and switchable off with
-    admin.enabled.
+  description: Expose /admin/health, /admin/config, /admin/status, /admin/domains, /admin/cache, /admin/cache/{domain} and POST /admin/validate-config, behind the secure key, rate limited per client IP, and switchable off with admin.enabled.
   attributes:
     requirementType: functional
     priority: medium
@@ -201,8 +176,7 @@ motivation.requirement.redact-secrets-in-admin-output:
   type: requirement
   layer_id: motivation
   name: Redact Secrets In Admin Output
-  description: Configuration returned by the admin endpoints has every field whose
-    name contains key, secret, password or token replaced by [REDACTED].
+  description: Configuration returned by the admin endpoints has every field whose name contains key, secret, password or token replaced by [REDACTED].
   attributes:
     requirementType: non-functional
     priority: high
@@ -221,9 +195,7 @@ motivation.requirement.programmatic-monitoring-interface:
   type: requirement
   layer_id: motivation
   name: Programmatic Monitoring Interface
-  description: A monitoring interface reports cache statistics, upstream response
-    times, error rates and volumes, database health, proxy health and throttling
-    state.
+  description: A monitoring interface reports cache statistics, upstream response times, error rates and volumes, database health, proxy health and throttling state.
   attributes:
     requirementType: functional
     priority: medium
@@ -242,9 +214,7 @@ motivation.requirement.embeddable-module-lifecycle:
   type: requirement
   layer_id: motivation
   name: Embeddable Module Lifecycle
-  description: The proxy is importable as a Python class that a parent application
-    starts (blocking or in a background thread), stops, reconfigures at runtime
-    and uses as a context manager.
+  description: The proxy is importable as a Python class that a parent application starts (blocking or in a background thread), stops, reconfigures at runtime and uses as a context manager.
   attributes:
     requirementType: functional
     priority: high
@@ -263,8 +233,7 @@ motivation.requirement.parent-application-logging-integration:
   type: requirement
   layer_id: motivation
   name: Parent Application Logging Integration
-  description: Logging is configurable (level, format, console and rotating file
-    handlers) and can attach to a parent application's logger.
+  description: Logging is configurable (level, format, console and rotating file handlers) and can attach to a parent application's logger.
   attributes:
     requirementType: functional
     priority: low
@@ -283,9 +252,7 @@ motivation.requirement.thread-safe-concurrent-handling:
   type: requirement
   layer_id: motivation
   name: Thread Safe Concurrent Handling
-  description: Requests are served concurrently by a threading HTTP server; shared
-    cache, throttle and in-flight state is guarded by locks and SQLite access
-    retries on lock contention.
+  description: Requests are served concurrently by a threading HTTP server; shared cache, throttle and in-flight state is guarded by locks and SQLite access retries on lock contention.
   attributes:
     requirementType: non-functional
     priority: high
@@ -304,9 +271,7 @@ motivation.requirement.distinguish-upstream-errors-from-outages:
   type: requirement
   layer_id: motivation
   name: Distinguish Upstream Errors From Outages
-  description: Upstream HTTP error statuses, bodies and headers pass through to
-    the client unchanged; network failures and a mapping with no upstream answer
-    502, and an unmapped domain answers 404.
+  description: Upstream HTTP error statuses, bodies and headers pass through to the client unchanged; network failures and a mapping with no upstream answer 502, and an unmapped domain answers 404.
   attributes:
     requirementType: functional
     priority: medium

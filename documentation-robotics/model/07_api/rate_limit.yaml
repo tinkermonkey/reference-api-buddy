@@ -5,11 +5,7 @@ api.ratelimit.upstream-domain-rate-limit:
   type: ratelimit
   layer_id: api
   name: Upstream Domain Rate Limit
-  description: "Per mapped domain: default 1000 requests per hour
-    (throttling.default_requests_per_hour or domain_limits), plus optional
-    per-minute and per-second limits. Requests wait for a slot; past
-    progressive_max_delay (300 s) they get 429. Applies to upstream calls only,
-    never to cache hits or deduplicated waiters."
+  description: "Per mapped domain: default 1000 requests per hour (throttling.default_requests_per_hour or domain_limits), plus optional per-minute and per-second limits. Requests wait for a slot; past progressive_max_delay (300 s) they get 429. Applies to upstream calls only, never to cache hits or deduplicated waiters."
   attributes:
     requests: 1000
     window: 1h
@@ -31,8 +27,7 @@ api.ratelimit.admin-endpoint-rate-limit:
   type: ratelimit
   layer_id: api
   name: Admin Endpoint Rate Limit
-  description: admin.rate_limit_per_minute (default 10) admin requests per client
-    IP per minute; excess gets 429 RATE_LIMIT_EXCEEDED.
+  description: admin.rate_limit_per_minute (default 10) admin requests per client IP per minute; excess gets 429 RATE_LIMIT_EXCEEDED.
   attributes:
     requests: 10
     window: 1m
