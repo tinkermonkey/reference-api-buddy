@@ -1,17 +1,17 @@
-product.feature.embeddable-caching-proxy-module:
-  id: 1dec5566-88ad-4774-a04d-5ad6d81c6d50
-  path: product.feature.embeddable-caching-proxy-module
+product.feature.admin-debug-endpoints:
+  id: 0878f00e-8a54-41d4-9123-dfa71c52e8d6
+  path: product.feature.admin-debug-endpoints
   spec_node_id: product.feature
   type: feature
   layer_id: product
-  name: Embeddable Caching Proxy Module
-  description: CachingProxy class a Python app imports, starts in a background thread or as a context manager, and stops.
+  name: Admin Debug Endpoints
+  description: HTTP endpoints for health, sanitized config, status, domains, cache and config validation.
   attributes:
-    priority: critical
+    priority: medium
     status: delivered
   metadata:
-    created_at: 2026-11-24T17:55:54.508Z
-    updated_at: 2026-11-24T17:55:54.508Z
+    created_at: 2026-11-24T17:55:54.509Z
+    updated_at: 2026-11-24T17:55:54.509Z
     version: 1
 product.feature.api-buddy-cli:
   id: 9de5959c-9586-43d5-9551-1906ceb415be
@@ -28,6 +28,51 @@ product.feature.api-buddy-cli:
     created_at: 2026-11-24T17:55:54.509Z
     updated_at: 2026-11-24T17:55:54.509Z
     version: 1
+product.feature.embeddable-caching-proxy-module:
+  id: 1dec5566-88ad-4774-a04d-5ad6d81c6d50
+  path: product.feature.embeddable-caching-proxy-module
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Embeddable Caching Proxy Module
+  description: CachingProxy class a Python app imports, starts in a background thread or as a context manager, and stops.
+  attributes:
+    priority: critical
+    status: delivered
+  metadata:
+    created_at: 2026-11-24T17:55:54.508Z
+    updated_at: 2026-11-24T17:55:54.508Z
+    version: 1
+product.feature.fine-grained-rate-limits:
+  id: a732f4da-7de2-47b8-ac9f-af5a0e3b9e1e
+  path: product.feature.fine-grained-rate-limits
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Fine Grained Rate Limits
+  description: Per-second, per-minute and per-hour limits per domain, delays applied only to cache misses, 429 past the maximum delay.
+  attributes:
+    priority: high
+    status: delivered
+  metadata:
+    created_at: 2026-11-24T17:55:54.509Z
+    updated_at: 2026-11-24T17:55:54.509Z
+    version: 1
+product.feature.monitoring-metrics:
+  id: 8e8618ff-be3f-4fda-8705-56033656f31e
+  path: product.feature.monitoring-metrics
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Monitoring Metrics
+  description: MonitoringManager and get_metrics() report cache, upstream, database, health and throttling statistics.
+  attributes:
+    priority: medium
+    status: delivered
+  metadata:
+    created_at: 2026-11-24T17:55:54.509Z
+    updated_at: 2026-11-24T17:55:54.509Z
+    version: 1
 product.feature.path-based-domain-mapping:
   id: bd705564-895d-428c-b983-b223d83d7d7e
   path: product.feature.path-based-domain-mapping
@@ -36,21 +81,6 @@ product.feature.path-based-domain-mapping:
   layer_id: product
   name: Path Based Domain Mapping
   description: http://127.0.0.1:<port>/<domain_key>/<path> is forwarded to <upstream><path> with the query string, so a client only changes its base URL.
-  attributes:
-    priority: critical
-    status: delivered
-  metadata:
-    created_at: 2026-11-24T17:55:54.509Z
-    updated_at: 2026-11-24T17:55:54.509Z
-    version: 1
-product.feature.persistent-sqlite-cache:
-  id: 32a12771-00e6-4ae3-9a14-b980e6cf166a
-  path: product.feature.persistent-sqlite-cache
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Persistent SQLite Cache
-  description: On-disk or in-memory SQLite cache with compression, LRU eviction and a size cap.
   attributes:
     priority: critical
     status: delivered
@@ -73,6 +103,21 @@ product.feature.per-domain-ttl:
     created_at: 2026-11-24T17:55:54.509Z
     updated_at: 2026-11-24T17:55:54.509Z
     version: 1
+product.feature.persistent-sqlite-cache:
+  id: 32a12771-00e6-4ae3-9a14-b980e6cf166a
+  path: product.feature.persistent-sqlite-cache
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Persistent SQLite Cache
+  description: On-disk or in-memory SQLite cache with compression, LRU eviction and a size cap.
+  attributes:
+    priority: critical
+    status: delivered
+  metadata:
+    created_at: 2026-11-24T17:55:54.509Z
+    updated_at: 2026-11-24T17:55:54.509Z
+    version: 1
 product.feature.request-coalescing:
   id: ca82f2eb-47da-4e96-a04f-38598ad5620c
   path: product.feature.request-coalescing
@@ -81,21 +126,6 @@ product.feature.request-coalescing:
   layer_id: product
   name: Request Coalescing
   description: Concurrent identical misses share one upstream fetch.
-  attributes:
-    priority: high
-    status: delivered
-  metadata:
-    created_at: 2026-11-24T17:55:54.509Z
-    updated_at: 2026-11-24T17:55:54.509Z
-    version: 1
-product.feature.fine-grained-rate-limits:
-  id: a732f4da-7de2-47b8-ac9f-af5a0e3b9e1e
-  path: product.feature.fine-grained-rate-limits
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Fine Grained Rate Limits
-  description: Per-second, per-minute and per-hour limits per domain, delays applied only to cache misses, 429 past the maximum delay.
   attributes:
     priority: high
     status: delivered
@@ -126,36 +156,6 @@ product.feature.upstream-auth-passthrough:
   layer_id: product
   name: Upstream Auth Passthrough
   description: Client headers and query parameters, including an upstream Authorization token or key= parameter, are forwarded to the upstream. Only Host, Connection, Content-Length and the proxy's own key are left out.
-  attributes:
-    priority: medium
-    status: delivered
-  metadata:
-    created_at: 2026-11-24T17:55:54.509Z
-    updated_at: 2026-11-24T17:55:54.509Z
-    version: 1
-product.feature.admin-debug-endpoints:
-  id: 0878f00e-8a54-41d4-9123-dfa71c52e8d6
-  path: product.feature.admin-debug-endpoints
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Admin Debug Endpoints
-  description: HTTP endpoints for health, sanitized config, status, domains, cache and config validation.
-  attributes:
-    priority: medium
-    status: delivered
-  metadata:
-    created_at: 2026-11-24T17:55:54.509Z
-    updated_at: 2026-11-24T17:55:54.509Z
-    version: 1
-product.feature.monitoring-metrics:
-  id: 8e8618ff-be3f-4fda-8705-56033656f31e
-  path: product.feature.monitoring-metrics
-  spec_node_id: product.feature
-  type: feature
-  layer_id: product
-  name: Monitoring Metrics
-  description: MonitoringManager and get_metrics() report cache, upstream, database, health and throttling statistics.
   attributes:
     priority: medium
     status: delivered

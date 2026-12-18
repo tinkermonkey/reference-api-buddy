@@ -1,25 +1,3 @@
-data-store.accesspattern.cache-lookup-by-key:
-  id: 29703bf5-34b8-472e-b7f3-bac8f9d38da8
-  path: data-store.accesspattern.cache-lookup-by-key
-  spec_node_id: data-store.accesspattern
-  type: accesspattern
-  layer_id: data-store
-  name: Cache Lookup By Key
-  description: "POINT_READ on cache_entries: cache_key = ?."
-  attributes:
-    patternType: POINT_READ
-    targetCollection: cache_entries
-    keyCondition: cache_key = ?
-    expectedFrequency: FREQUENT
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: reference_api_buddy/cache/engine.py
-        symbol: CacheEngine.get
-  metadata:
-    created_at: 2026-11-24T17:55:54.526Z
-    updated_at: 2026-11-24T17:55:54.526Z
-    version: 1
 data-store.accesspattern.cache-access-update:
   id: 089dc7dc-c8ca-42d2-9366-d6877b931b1f
   path: data-store.accesspattern.cache-access-update
@@ -42,6 +20,50 @@ data-store.accesspattern.cache-access-update:
     created_at: 2026-11-24T17:55:54.527Z
     updated_at: 2026-11-24T17:55:54.527Z
     version: 1
+data-store.accesspattern.cache-clear:
+  id: f240fbac-6fe0-49c2-a3f2-b81d86f215e0
+  path: data-store.accesspattern.cache-clear
+  spec_node_id: data-store.accesspattern
+  type: accesspattern
+  layer_id: data-store
+  name: Cache Clear
+  description: "CUSTOM on cache_entries: all rows, or cache_key LIKE %domain%."
+  attributes:
+    patternType: CUSTOM
+    targetCollection: cache_entries
+    keyCondition: all rows, or cache_key LIKE %domain%
+    expectedFrequency: RARE
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: reference_api_buddy/cache/engine.py
+        symbol: CacheEngine.clear_cache
+  metadata:
+    created_at: 2026-11-24T17:55:54.527Z
+    updated_at: 2026-11-24T17:55:54.527Z
+    version: 1
+data-store.accesspattern.cache-lookup-by-key:
+  id: 29703bf5-34b8-472e-b7f3-bac8f9d38da8
+  path: data-store.accesspattern.cache-lookup-by-key
+  spec_node_id: data-store.accesspattern
+  type: accesspattern
+  layer_id: data-store
+  name: Cache Lookup By Key
+  description: "POINT_READ on cache_entries: cache_key = ?."
+  attributes:
+    patternType: POINT_READ
+    targetCollection: cache_entries
+    keyCondition: cache_key = ?
+    expectedFrequency: FREQUENT
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: reference_api_buddy/cache/engine.py
+        symbol: CacheEngine.get
+  metadata:
+    created_at: 2026-11-24T17:55:54.526Z
+    updated_at: 2026-11-24T17:55:54.526Z
+    version: 1
 data-store.accesspattern.cache-upsert:
   id: 48c9c6c7-3002-4136-95c4-0cbc31bc12ce
   path: data-store.accesspattern.cache-upsert
@@ -60,28 +82,6 @@ data-store.accesspattern.cache-upsert:
     locations:
       - file: reference_api_buddy/cache/engine.py
         symbol: CacheEngine.set
-  metadata:
-    created_at: 2026-11-24T17:55:54.527Z
-    updated_at: 2026-11-24T17:55:54.527Z
-    version: 1
-data-store.accesspattern.lru-eviction-scan:
-  id: a161ebba-e246-416c-900c-af1cff97cbc2
-  path: data-store.accesspattern.lru-eviction-scan
-  spec_node_id: data-store.accesspattern
-  type: accesspattern
-  layer_id: data-store
-  name: LRU Eviction Scan
-  description: "RANGE_SCAN on cache_entries: ORDER BY last_accessed ASC LIMIT n."
-  attributes:
-    patternType: RANGE_SCAN
-    targetCollection: cache_entries
-    keyCondition: ORDER BY last_accessed ASC LIMIT n
-    expectedFrequency: OCCASIONAL
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: reference_api_buddy/cache/engine.py
-        symbol: CacheEngine._evict_if_needed
   metadata:
     created_at: 2026-11-24T17:55:54.527Z
     updated_at: 2026-11-24T17:55:54.527Z
@@ -108,24 +108,24 @@ data-store.accesspattern.expired-entry-scan:
     created_at: 2026-11-24T17:55:54.527Z
     updated_at: 2026-11-24T17:55:54.527Z
     version: 1
-data-store.accesspattern.cache-clear:
-  id: f240fbac-6fe0-49c2-a3f2-b81d86f215e0
-  path: data-store.accesspattern.cache-clear
+data-store.accesspattern.lru-eviction-scan:
+  id: a161ebba-e246-416c-900c-af1cff97cbc2
+  path: data-store.accesspattern.lru-eviction-scan
   spec_node_id: data-store.accesspattern
   type: accesspattern
   layer_id: data-store
-  name: Cache Clear
-  description: "CUSTOM on cache_entries: all rows, or cache_key LIKE %domain%."
+  name: LRU Eviction Scan
+  description: "RANGE_SCAN on cache_entries: ORDER BY last_accessed ASC LIMIT n."
   attributes:
-    patternType: CUSTOM
+    patternType: RANGE_SCAN
     targetCollection: cache_entries
-    keyCondition: all rows, or cache_key LIKE %domain%
-    expectedFrequency: RARE
+    keyCondition: ORDER BY last_accessed ASC LIMIT n
+    expectedFrequency: OCCASIONAL
   source_reference:
     provenance: extracted
     locations:
       - file: reference_api_buddy/cache/engine.py
-        symbol: CacheEngine.clear_cache
+        symbol: CacheEngine._evict_if_needed
   metadata:
     created_at: 2026-11-24T17:55:54.527Z
     updated_at: 2026-11-24T17:55:54.527Z
