@@ -1,37 +1,37 @@
-api.pathitem.proxied-upstream-path:
-  id: 71a335f2-4992-4ee6-a641-9d8b4dd85ad7
-  path: api.pathitem.proxied-upstream-path
+api.pathitem.admin-cache-domain-path:
+  id: f7339b5d-96bb-45a0-820c-7c3818410f59
+  path: api.pathitem.admin-cache-domain-path
   spec_node_id: api.pathitem
   type: pathitem
   layer_id: api
-  name: Proxied Upstream Path
-  description: /{domainKey}/{path}
+  name: Admin Cache Domain Path
+  description: /admin/cache/{domain}
   attributes:
-    summary: /{domainKey}/{path}
+    summary: /admin/cache/{domain}
   source_reference:
     provenance: manual
     locations:
       - file: reference_api_buddy/core/handler.py
-        symbol: RequestProcessingMixin._handle_request
+        symbol: RequestProcessingMixin._handle_admin_cache_domain
   metadata:
-    created_at: 2026-11-24T17:55:54.536Z
-    updated_at: 2026-11-24T17:55:54.536Z
+    created_at: 2026-11-24T17:55:54.540Z
+    updated_at: 2026-11-24T17:55:54.540Z
     version: 1
-api.pathitem.admin-health-path:
-  id: ba3ff3fd-8d97-417d-9664-0bd888376b8b
-  path: api.pathitem.admin-health-path
+api.pathitem.admin-cache-path:
+  id: 726d783f-be90-4eb4-8629-9c92b259350c
+  path: api.pathitem.admin-cache-path
   spec_node_id: api.pathitem
   type: pathitem
   layer_id: api
-  name: Admin Health Path
-  description: /admin/health
+  name: Admin Cache Path
+  description: /admin/cache
   attributes:
-    summary: /admin/health
+    summary: /admin/cache
   source_reference:
     provenance: manual
     locations:
       - file: reference_api_buddy/core/handler.py
-        symbol: RequestProcessingMixin._handle_admin_health
+        symbol: RequestProcessingMixin._handle_admin_cache
   metadata:
     created_at: 2026-11-24T17:55:54.539Z
     updated_at: 2026-11-24T17:55:54.539Z
@@ -55,25 +55,6 @@ api.pathitem.admin-config-path:
     created_at: 2026-11-24T17:55:54.539Z
     updated_at: 2026-11-24T17:55:54.539Z
     version: 1
-api.pathitem.admin-status-path:
-  id: 8ab8f57e-3f21-4f3c-b77f-5cb687ce62a3
-  path: api.pathitem.admin-status-path
-  spec_node_id: api.pathitem
-  type: pathitem
-  layer_id: api
-  name: Admin Status Path
-  description: /admin/status
-  attributes:
-    summary: /admin/status
-  source_reference:
-    provenance: manual
-    locations:
-      - file: reference_api_buddy/core/handler.py
-        symbol: RequestProcessingMixin._handle_admin_status
-  metadata:
-    created_at: 2026-11-24T17:55:54.539Z
-    updated_at: 2026-11-24T17:55:54.539Z
-    version: 1
 api.pathitem.admin-domains-path:
   id: 2f1bf2af-58f3-4640-b82b-36c00cc85baa
   path: api.pathitem.admin-domains-path
@@ -93,43 +74,43 @@ api.pathitem.admin-domains-path:
     created_at: 2026-11-24T17:55:54.539Z
     updated_at: 2026-11-24T17:55:54.539Z
     version: 1
-api.pathitem.admin-cache-path:
-  id: 726d783f-be90-4eb4-8629-9c92b259350c
-  path: api.pathitem.admin-cache-path
+api.pathitem.admin-health-path:
+  id: ba3ff3fd-8d97-417d-9664-0bd888376b8b
+  path: api.pathitem.admin-health-path
   spec_node_id: api.pathitem
   type: pathitem
   layer_id: api
-  name: Admin Cache Path
-  description: /admin/cache
+  name: Admin Health Path
+  description: /admin/health
   attributes:
-    summary: /admin/cache
+    summary: /admin/health
   source_reference:
     provenance: manual
     locations:
       - file: reference_api_buddy/core/handler.py
-        symbol: RequestProcessingMixin._handle_admin_cache
+        symbol: RequestProcessingMixin._handle_admin_health
   metadata:
     created_at: 2026-11-24T17:55:54.539Z
     updated_at: 2026-11-24T17:55:54.539Z
     version: 1
-api.pathitem.admin-cache-domain-path:
-  id: f7339b5d-96bb-45a0-820c-7c3818410f59
-  path: api.pathitem.admin-cache-domain-path
+api.pathitem.admin-status-path:
+  id: 8ab8f57e-3f21-4f3c-b77f-5cb687ce62a3
+  path: api.pathitem.admin-status-path
   spec_node_id: api.pathitem
   type: pathitem
   layer_id: api
-  name: Admin Cache Domain Path
-  description: /admin/cache/{domain}
+  name: Admin Status Path
+  description: /admin/status
   attributes:
-    summary: /admin/cache/{domain}
+    summary: /admin/status
   source_reference:
     provenance: manual
     locations:
       - file: reference_api_buddy/core/handler.py
-        symbol: RequestProcessingMixin._handle_admin_cache_domain
+        symbol: RequestProcessingMixin._handle_admin_status
   metadata:
-    created_at: 2026-11-24T17:55:54.540Z
-    updated_at: 2026-11-24T17:55:54.540Z
+    created_at: 2026-11-24T17:55:54.539Z
+    updated_at: 2026-11-24T17:55:54.539Z
     version: 1
 api.pathitem.admin-validate-config-path:
   id: edbe817a-f497-4ab5-8907-1060af4fa7d9
@@ -149,4 +130,23 @@ api.pathitem.admin-validate-config-path:
   metadata:
     created_at: 2026-11-24T17:55:54.540Z
     updated_at: 2026-11-24T17:55:54.540Z
+    version: 1
+api.pathitem.proxied-upstream-path:
+  id: 71a335f2-4992-4ee6-a641-9d8b4dd85ad7
+  path: api.pathitem.proxied-upstream-path
+  spec_node_id: api.pathitem
+  type: pathitem
+  layer_id: api
+  name: Proxied Upstream Path
+  description: /{domainKey}/{path}
+  attributes:
+    summary: /{domainKey}/{path}
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_request
+  metadata:
+    created_at: 2026-11-24T17:55:54.536Z
+    updated_at: 2026-11-24T17:55:54.536Z
     version: 1

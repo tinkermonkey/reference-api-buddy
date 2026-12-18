@@ -19,25 +19,6 @@ api.requestbody.proxied-post-body:
     created_at: 2026-11-24T17:55:54.538Z
     updated_at: 2026-11-24T17:55:54.538Z
     version: 1
-api.requestbody.validate-config-body:
-  id: 21ed9867-398f-4142-9c94-abd10669f193
-  path: api.requestbody.validate-config-body
-  spec_node_id: api.requestbody
-  type: requestbody
-  layer_id: api
-  name: Validate Config Body
-  description: JSON with a configuration object.
-  attributes:
-    required: true
-  source_reference:
-    provenance: manual
-    locations:
-      - file: reference_api_buddy/core/handler.py
-        symbol: RequestProcessingMixin._handle_admin_validate_config
-  metadata:
-    created_at: 2026-11-24T17:55:54.540Z
-    updated_at: 2026-11-24T17:55:54.540Z
-    version: 1
 api.requestbody.proxied-write-body:
   id: 71d6f8a7-7e29-4488-963f-2327b63088c7
   path: api.requestbody.proxied-write-body
@@ -56,4 +37,23 @@ api.requestbody.proxied-write-body:
   metadata:
     created_at: 2026-12-14T20:16:51.706Z
     updated_at: 2026-12-14T20:16:51.706Z
+    version: 1
+api.requestbody.validate-config-body:
+  id: 21ed9867-398f-4142-9c94-abd10669f193
+  path: api.requestbody.validate-config-body
+  spec_node_id: api.requestbody
+  type: requestbody
+  layer_id: api
+  name: Validate Config Body
+  description: JSON with a configuration object.
+  attributes:
+    required: true
+  source_reference:
+    provenance: manual
+    locations:
+      - file: reference_api_buddy/core/handler.py
+        symbol: RequestProcessingMixin._handle_admin_validate_config
+  metadata:
+    created_at: 2026-11-24T17:55:54.540Z
+    updated_at: 2026-11-24T17:55:54.540Z
     version: 1
